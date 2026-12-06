@@ -69,6 +69,8 @@ export function useSbpRecurring(subscriptionId: number | undefined, enabled = tr
     info: query.data,
     disabled: flagOff || isSbpFeatureDisabledError(query.error),
     bound: status === 'PENDING' || status === 'ACTIVE' || status === 'PAST_DUE',
+    /** Ответ получен (или спрашивать нечего): строка уже не появится позже. */
+    settled: !ask || (settled && (flagOff || query.isSuccess || query.isError)),
   };
 }
 

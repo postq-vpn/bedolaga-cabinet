@@ -33,7 +33,7 @@ export function useFeatureFlags() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const cached = readFlagsCache();
 
-  const { data: referralTerms } = useQuery({
+  const { data: referralTerms, isFetched: referralFetched } = useQuery({
     queryKey: ['referral-terms'],
     queryFn: referralApi.getReferralTerms,
     enabled: isAuthenticated,
@@ -65,7 +65,7 @@ export function useFeatureFlags() {
     retry: false,
   });
 
-  const { data: giftConfig } = useQuery({
+  const { data: giftConfig, isFetched: giftFetched } = useQuery({
     queryKey: ['gift-enabled'],
     queryFn: brandingApi.getGiftEnabled,
     enabled: isAuthenticated,
@@ -97,5 +97,12 @@ export function useFeatureFlags() {
     flags.giftEnabled,
   ]);
 
-  return flags;
+  return {
+    ...flags,
+    // Известно ли значение: из ответа (или его ошибки) либо из кэша. Главная
+    // ждёт этого, чтобы баннер подарка и рефералка не появлялись позже
+    // остального и не сдвигали страницу.
+    giftFlagKnown: giftFetched || cached.giftEnabled !== undefined || !isAuthenticated,
+    referralFlagKnown: referralFetched || cached.referralEnabled !== undefined || !isAuthenticated,
+  };
 }

@@ -28,6 +28,8 @@ import { GiftBanner } from '../components/postq/dashboard/GiftBanner';
 import { OutdatedClientBanner } from '../components/postq/dashboard/OutdatedClientBanner';
 import { outdatedDevices } from '../utils/clientApp';
 import { ReferralCard } from '../components/postq/dashboard/ReferralCard';
+import { useSbpRecurring } from '../components/postq/dashboard/SbpAutopay';
+import { showsAutopayToggle } from '../utils/legacySubscription';
 import { useDashboardAccent } from '@/components/postq/dashboardAccent';
 
 export default function Dashboard() {
@@ -55,7 +57,7 @@ export default function Dashboard() {
   });
 
   // Multi-tariff: check if user has multiple subscriptions
-  const { data: multiSubData } = useQuery({
+  const { data: multiSubData, isPending: multiSubPending } = useQuery({
     queryKey: ['subscriptions-list'],
     queryFn: () => subscriptionApi.getSubscriptions(),
     staleTime: 60_000,
@@ -79,7 +81,7 @@ export default function Dashboard() {
     enabled: !subscription && !subLoading,
   });
 
-  const { data: devicesData } = useQuery({
+  const { data: devicesData, isPending: devicesPending } = useQuery({
     queryKey: ['devices'],
     queryFn: () => subscriptionApi.getDevices(),
     enabled: !!subscription && !isMultiTariff,
@@ -134,7 +136,7 @@ export default function Dashboard() {
     queryFn: referralApi.getReferralInfo,
   });
 
-  const { data: pendingGifts } = useQuery({
+  const { data: pendingGifts, isPending: pendingGiftsPending } = useQuery({
     queryKey: ['pending-gifts'],
     queryFn: giftApi.getPendingGifts,
     staleTime: 30_000,
@@ -160,8 +162,10 @@ export default function Dashboard() {
     },
   });
 
-  // Traffic refresh state and mutation
-  const [trafficRefreshCooldown, setTrafficRefreshCooldown] = useState(0);
+  // Traffic refresh state and mutation. Отсчёта «обновить можно через N с»
+  // здесь нет: у карточки этого дизайна нет кнопки обновления, а секундный
+  // тик перерисовывал всю главную 30 с после каждого захода. Повторный запрос
+  // и так не уходит чаще раза в 30 с — метка времени в localStorage ниже.
   const [trafficData, setTrafficData] = useState<{
     traffic_used_gb: number;
     traffic_used_percent: number;
@@ -188,31 +192,9 @@ export default function Dashboard() {
         `traffic_refresh_ts_${subscription?.id ?? 'default'}`,
         Date.now().toString(),
       );
-      if (data.rate_limited && data.retry_after_seconds) {
-        setTrafficRefreshCooldown(data.retry_after_seconds);
-      } else {
-        setTrafficRefreshCooldown(30);
-      }
       queryClient.invalidateQueries({ queryKey: ['subscription', subscription?.id] });
     },
-    onError: (error: {
-      response?: { status?: number; headers?: { get?: (key: string) => string } };
-    }) => {
-      if (error.response?.status === 429) {
-        const retryAfter = error.response.headers?.get?.('Retry-After');
-        setTrafficRefreshCooldown(retryAfter ? parseInt(retryAfter, 10) : 30);
-      }
-    },
   });
-
-  // Cooldown timer
-  useEffect(() => {
-    if (trafficRefreshCooldown <= 0) return;
-    const timer = setInterval(() => {
-      setTrafficRefreshCooldown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [trafficRefreshCooldown]);
 
   // Auto-refresh traffic on mount (with 30s caching)
   const hasAutoRefreshed = useRef(false);
@@ -226,14 +208,7 @@ export default function Dashboard() {
     const now = Date.now();
     const cacheMs = API.TRAFFIC_CACHE_MS;
 
-    if (lastRefresh && now - parseInt(lastRefresh, 10) < cacheMs) {
-      const elapsed = now - parseInt(lastRefresh, 10);
-      const remaining = Math.ceil((cacheMs - elapsed) / 1000);
-      if (remaining > 0) {
-        setTrafficRefreshCooldown(remaining);
-      }
-      return;
-    }
+    if (lastRefresh && now - parseInt(lastRefresh, 10) < cacheMs) return;
 
     refreshTrafficMutation.mutate();
   }, [subscription, refreshTrafficMutation]);
@@ -254,13 +229,61 @@ export default function Dashboard() {
   // не предлагаем, её карточка ведёт на переход на тариф.
   const hasLegacy = hasLegacySubscription(multiSubData?.subscriptions);
 
+  const { giftEnabled, referralEnabled, giftFlagKnown, referralFlagKnown } = useFeatureFlags();
+
+  // Строка «Автосписание через СБП» в карточке подписки ждёт двух запросов
+  // подряд; те же ключи, что в карточке, — кэш общий, сеть не дублируется.
+  const { settled: sbpSettled } = useSbpRecurring(
+    subscription?.id,
+    !!subscription && !isMultiTariff && showsAutopayToggle(subscription),
+  );
+  // Карточки подписки — ленивые чанки (designSwitch); пока чанк в пути, на
+  // месте карточки пусто, и она вставала между уже показанными.
+  const [cardChunksReady, setCardChunksReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void Promise.allSettled([
+      SubscriptionCardActive.preload(),
+      SubscriptionCardExpired.preload(),
+      TrialOfferCard.preload(),
+    ]).then(() => alive && setCardChunksReady(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Первый экран показывается целиком, когда известно всё, что на нём бывает.
+  // Иначе карточки приходили по одной: баннер «Обновите приложение» (ждёт
+  // устройства) и «Подарите» вставали над уже показанными и сдвигали их —
+  // CLS доходил до 1. Пока ждём — скелет. Страховка: через 3 с показываем
+  // то, что есть, чтобы зависший запрос не держал главную пустой.
+  const firstScreenSettled =
+    !multiSubPending &&
+    (isMultiTariff
+      ? deviceQueries.every((q) => !q.isPending)
+      : !subLoading && (!subscription || !devicesPending)) &&
+    (!hasNoSubscription || !trialLoading) &&
+    !pendingGiftsPending &&
+    giftFlagKnown &&
+    referralFlagKnown &&
+    (!referralEnabled || !refLoading) &&
+    sbpSettled &&
+    cardChunksReady;
+  const [settleTimedOut, setSettleTimedOut] = useState(false);
+  useEffect(() => {
+    if (firstScreenSettled) return;
+    const timer = setTimeout(() => setSettleTimedOut(true), 3000);
+    return () => clearTimeout(timer);
+  }, [firstScreenSettled]);
+  const firstScreenReady = firstScreenSettled || settleTimedOut;
+
   // Show onboarding for new users after data loads
   useEffect(() => {
-    if (!isOnboardingCompleted && !subLoading && !refLoading && !blockingType) {
+    if (!isOnboardingCompleted && firstScreenReady && !blockingType) {
       const timer = setTimeout(() => setShowOnboarding(true), 500);
       return () => clearTimeout(timer);
     }
-  }, [isOnboardingCompleted, subLoading, refLoading, blockingType]);
+  }, [isOnboardingCompleted, firstScreenReady, blockingType]);
 
   const onboardingSteps = useMemo(() => {
     type Placement = 'top' | 'bottom' | 'left' | 'right';
@@ -301,7 +324,6 @@ export default function Dashboard() {
     setShowOnboarding(false);
   };
 
-  const { giftEnabled, referralEnabled } = useFeatureFlags();
   const showTrialOffer = hasNoSubscription && !trialLoading && !!trialInfo?.is_available;
 
   // Subscription (paid or trial) is live but nothing is connected yet: the
@@ -366,18 +388,6 @@ export default function Dashboard() {
         </section>
       );
     }
-  } else if (subLoading) {
-    subscriptionBlock = (
-      <SkeletonGroup className="rd-card rd-card--lg flex flex-col gap-6">
-        <Skeleton className="h-9 w-2/3" />
-        <Skeleton className="h-[76px] w-full rounded-[24px]" />
-        <div className="flex gap-6">
-          <Skeleton className="h-[124px] flex-1 rounded-[24px]" />
-          <Skeleton className="h-[124px] flex-1 rounded-[24px]" />
-        </div>
-        <Skeleton className="h-[72px] w-full rounded-[20px]" />
-      </SkeletonGroup>
-    );
   } else if (
     subscription?.is_expired ||
     subscription?.status === 'disabled' ||
@@ -397,7 +407,7 @@ export default function Dashboard() {
         subscription={subscription}
         trafficData={trafficData}
         refreshTrafficMutation={refreshTrafficMutation}
-        trafficRefreshCooldown={trafficRefreshCooldown}
+        trafficRefreshCooldown={0}
         connectedDevices={devicesData?.total ?? 0}
         highlightConnect={needsFirstDevice}
       />
@@ -437,7 +447,9 @@ export default function Dashboard() {
     <div className="flex flex-col gap-6 lg:gap-8">
       <h1 className="sr-only">{t('nav.dashboard')}</h1>
 
-      {pendingGifts && pendingGifts.length > 0 && <PendingGiftCard gifts={pendingGifts} />}
+      {firstScreenReady && pendingGifts && pendingGifts.length > 0 && (
+        <PendingGiftCard gifts={pendingGifts} />
+      )}
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* Phones show the balance in the header instead (MobileHeader). */}
@@ -449,11 +461,25 @@ export default function Dashboard() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col gap-6 lg:gap-8">
-          <OutdatedClientBanner devices={staleClientDevices} />
-          {subscriptionBlock}
-          {noSubscriptionBlock}
-          {giftEnabled && <GiftBanner />}
-          {referralEnabled && referralInfo && <ReferralCard info={referralInfo} />}
+          {firstScreenReady ? (
+            <>
+              <OutdatedClientBanner devices={staleClientDevices} />
+              {subscriptionBlock}
+              {noSubscriptionBlock}
+              {giftEnabled && <GiftBanner />}
+              {referralEnabled && referralInfo && <ReferralCard info={referralInfo} />}
+            </>
+          ) : (
+            <SkeletonGroup className="rd-card rd-card--lg flex flex-col gap-6">
+              <Skeleton className="h-9 w-2/3" />
+              <Skeleton className="h-[76px] w-full rounded-[24px]" />
+              <div className="flex gap-6">
+                <Skeleton className="h-[124px] flex-1 rounded-[24px]" />
+                <Skeleton className="h-[124px] flex-1 rounded-[24px]" />
+              </div>
+              <Skeleton className="h-[72px] w-full rounded-[20px]" />
+            </SkeletonGroup>
+          )}
         </div>
       </div>
 
