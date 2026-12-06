@@ -55,12 +55,13 @@ export function CabinetHeader() {
     >
       <div className="mx-auto flex max-w-[1728px] items-center gap-3">
         <div className="mr-auto flex items-center">
-          <div className="relative isolate flex items-center gap-12 rounded-[25px] px-6 py-4">
+          <div className="relative isolate flex items-center gap-12 rounded-full px-6 py-4">
             {/* Background on its own layer: a backdrop-filter on an ancestor
-              would stop the dropdown's own blur from seeing the page. */}
+              would stop the dropdown's own blur from seeing the page. The
+              glass is the phone bar's (.rd-liquid-glass), as are the pills. */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10 rounded-[25px] bg-[var(--rd-nav-bg)] [box-shadow:var(--rd-shadow)] backdrop-blur-xl will-change-[backdrop-filter]"
+              className="rd-liquid-glass pointer-events-none absolute inset-0 -z-10 rounded-full"
             />
             <Link to="/" aria-label={t('nav.dashboard')} className="shrink-0">
               <RdImg name="nav-logo" width={154} height={31} className="block h-[31px] w-auto" />
@@ -102,7 +103,7 @@ export function CabinetHeader() {
             onClick={(e) => switchTheme(e.currentTarget)}
             aria-label={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
             aria-pressed={isDark}
-            className="rd-pill"
+            className="rd-pill rd-liquid-glass"
           >
             {/* Same 20 px box and 2.25/24 stroke (≈1.9 px) as the headphones. */}
             <ThemeIcon size={20} strokeWidth={2.25} />
@@ -113,7 +114,7 @@ export function CabinetHeader() {
           to="/support"
           data-onboarding="support"
           aria-current={isActive('/support') ? 'page' : undefined}
-          className="rd-pill relative gap-3"
+          className="rd-pill rd-liquid-glass relative gap-3"
         >
           <RdIcon name="cabinet/headphones-bold" size={20} />
           {t('nav.support')}
@@ -126,7 +127,7 @@ export function CabinetHeader() {
         <Link
           to="/profile"
           aria-current={isActive('/profile') ? 'page' : undefined}
-          className="rd-pill rd-avatar-hover gap-2 !py-3 !pl-4"
+          className="rd-pill rd-liquid-glass rd-avatar-hover gap-2 !py-3 !pl-4"
         >
           <UserAvatar size={28} animate="hover" />
           {t('nav.profile')}

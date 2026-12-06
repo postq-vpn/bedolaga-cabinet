@@ -290,7 +290,10 @@ export function MobileTotalBar({
           right: 'max(16px, env(safe-area-inset-right, 0px))',
         }}
       >
-        <div className="rd-liquid-glass relative flex items-center gap-4 rounded-[24px] p-2 pl-4">
+        {/* Floating, one row tall: a full pill like the tab bar (design-system README,
+            "Floating surfaces"); the action inside is rounded to match, and the
+            text starts clear of the curve. */}
+        <div className="rd-liquid-glass relative flex items-center gap-4 rounded-full p-2 pl-6 [&>*:last-child]:rounded-full">
           {/* The discount as a small card peeking out over the bar's top edge. */}
           {discountPercent > 0 && (
             <span className="rd-p-sm pointer-events-none absolute -top-3 left-2 flex h-6 -rotate-3 items-center rounded-[8px] bg-[var(--rd-action)] px-2 font-medium text-[var(--rd-on-action)]">

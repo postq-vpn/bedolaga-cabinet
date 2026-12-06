@@ -97,7 +97,7 @@ export function BackButton({ variant }: { variant: 'mobile' | 'desktop' | 'inlin
       className={cn(
         'flex shrink-0 items-center justify-center text-[var(--rd-heading)] transition-transform active:scale-[0.96]',
         variant === 'mobile'
-          ? 'rd-liquid-glass size-14 rounded-[24px]'
+          ? 'rd-liquid-glass size-14 rounded-full'
           : // Desktop. Wide screens: a bare chevron left of the page title, drawn
             // like part of it (title-sized, heading colour). Narrower desktops
             // have no margin for it, so it sits above the title as «‹ Назад».

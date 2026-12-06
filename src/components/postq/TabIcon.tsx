@@ -23,7 +23,7 @@ export function TabIcon({ name, active }: { name: TabIconName; active: boolean }
   );
 }
 
-const SVG_PROPS = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none' } as const;
+const SVG_PROPS = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none' } as const;
 const STROKE = {
   stroke: 'currentColor',
   strokeWidth: 2,
@@ -54,11 +54,10 @@ const CUP_RIGHT = 'M21 14h-3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z';
 
 const ICONS: Record<TabIconName, { outline: ReactNode; filled: ReactNode }> = {
   home: {
+    // Один контур: стены и крыша lucide House, дверь — выемка в нём, без
+    // полосы пола под ней (как проём у залитой формы).
     outline: (
-      <>
-        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-        <path d={HOUSE} />
-      </>
+      <path d="M9 21H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2h-4v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1z" />
     ),
     // Проём двери со скруглённым верхом до земли, как у house.fill.
     filled: (

@@ -199,12 +199,18 @@ html.postq.light {
 }
 
 /* ─── Base ────────────────────────────────────────────────────────────────── */
+/* Grayscale AA like Figma (same as the site) — on the whole document, and
+   set on form controls explicitly: macOS otherwise draws light-on-dark text in
+   subpixel AA, which reads noticeably heavier. */
+html.postq,
+html.postq :where(button, input, textarea, select) {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
 html.postq body {
   background-color: var(--rd-page);
   font-family: var(--font-display);
-  /* Grayscale AA like Figma (same as the site). */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 /* Tailwind's font-sans / font-display stacks are the upstream ones (Manrope,
    Outfit); under the redesign every face is GT Eesti. */
@@ -491,16 +497,13 @@ html.postq.light .label {
   align-items: center;
   gap: 8px;
   padding: 16px 24px;
-  border-radius: var(--rd-radius-control);
-  background: var(--rd-nav-bg);
-  box-shadow: var(--rd-shadow);
+  /* Full pill, as the phone's header pills and tab bar. */
+  border-radius: 9999px;
+  /* The glass comes from .rd-liquid-glass, which every pill also carries. */
   color: var(--rd-body);
   font-size: 16px;
   line-height: 20px;
   font-weight: 500;
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
-  will-change: backdrop-filter;
   transition: color 0.15s ease;
 }
 .rd-pill:hover {
@@ -762,12 +765,16 @@ html.postq.light .bento-card {
   }
 }
 
-/* Liquid glass bottom bar (iOS-style): clear, heavily blurred and saturated,
-   with a thin specular edge; the active tab is a neutral frosted lozenge. */
+/* Liquid glass for floating surfaces (bottom bar, header pills, purchase bar).
+   One spec for every PostqVPN project — postq-site's design-system README,
+   "Floating surfaces, tab bar and motion"; change the values there too.
+   Tuned as in servix: a half-opaque tint over a short 8px blur — the page
+   shows through as shapes, the icons stay legible over anything. The active
+   tab is a neutral frosted lozenge. */
 .rd-liquid-glass {
-  background: rgba(255, 255, 255, 0.36);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
@@ -779,12 +786,14 @@ html.postq.light .bento-card {
   background: rgba(0, 0, 0, 0.06);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
+/* Тёмная тема: кромка и блик вдвое тише светлой — на тёмном фоне белый
+   ободок в 12–16% читался яркой обводкой. */
 html.postq.dark .rd-liquid-glass {
-  background: rgba(40, 40, 44, 0.4);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(40, 40, 44, 0.5);
+  border-color: rgba(255, 255, 255, 0.06);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.02),
     0 8px 32px rgba(0, 0, 0, 0.4);
 }
 html.postq.dark .rd-liquid-glass__active {
@@ -843,8 +852,82 @@ html.postq.dark .rd-liquid-glass__active {
    с той же длительностью и кривой, что едет подложка, — как в XKeenPQ-UI. */
 .rd-tab-icon {
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
+}
+/* Нижняя панель телефона (MobileTabBar) и её сворачивание при прокрутке.
+   Анимируются только transform и opacity — их собирает GPU, без раскладки и
+   перерисовки, поэтому 60+ fps и на слабых телефонах. Размер панели в
+   раскладке постоянный.
+   Свёрнутая: стекло с подложкой равномерно уменьшается от нижней кромки до
+   60px высоты (60/76 по обеим осям — края остаются полукругами), иконки
+   съезжают к центру и вниз, подписи гаснут. */
+.rd-tabbar {
+  --tabbar-curve: cubic-bezier(0.32, 0.72, 0, 1);
+  --tabbar-scale: 0.78947; /* 60 / 76 */
+  /* Центр иконки над центром таба (иконка 24 + 4 + подпись 13 = 41 → 8.5px)
+     плюс спуск центра стекла: 38 − 38 × scale = 8px. */
+  --tabbar-drop: 16.5px;
+}
+.rd-tabbar__glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  transform-origin: 50% 100%;
+  transition: transform 0.45s var(--tabbar-curve);
+  will-change: transform, backdrop-filter;
+}
+.rd-tabbar[data-compact] .rd-tabbar__glass {
+  transform: scale(var(--tabbar-scale));
+}
+.rd-tabbar__tab {
+  transition: transform 0.45s var(--tabbar-curve);
+  will-change: transform;
+}
+/* Таб на offset ширин (+4px зазора) от центра; стекло сжалось в scale раз —
+   сдвиг (scale − 1) × offset × (100% + 4px). Проценты — от ширины самого таба. */
+.rd-tabbar[data-compact] .rd-tabbar__tab {
+  transform: translate(
+    calc((var(--tabbar-scale) - 1) * var(--tab-offset) * (100% + 4px)),
+    var(--tabbar-drop)
+  );
+}
+/* Подпись гаснет быстро, пока не ушла под кромку; появляется с задержкой,
+   когда стекло уже почти развернулось под ней. */
+.rd-tabbar__label {
+  transition: opacity 0.2s ease 0.12s;
+  will-change: opacity;
+}
+.rd-tabbar[data-compact] .rd-tabbar__label {
+  opacity: 0;
+  transition-duration: 0.12s;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-tabbar__glass,
+  .rd-tabbar__tab,
+  .rd-tabbar__label {
+    transition: none;
+  }
+}
+/* Таб нижней панели (MobileTabBar): только иконка. Нажатие — на иконке:
+   вжимается быстро, отпускается с пружиной на кривой подложки. Анимируется
+   только transform — цвет перерисовывался бы на занятом новым экраном потоке. */
+.rd-mobile-tab {
+  -webkit-tap-highlight-color: transparent;
+}
+.rd-mobile-tab__icon {
+  transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+.rd-mobile-tab:active > .rd-mobile-tab__icon {
+  transform: scale(0.86);
+  transition-duration: 0.12s;
+  transition-timing-function: ease-out;
+}
+.rd-mobile-tab:focus-visible {
+  outline: 2px solid var(--rd-action);
+  outline-offset: -2px;
 }
 .rd-tab-icon > * {
   grid-area: 1 / 1;
@@ -868,7 +951,8 @@ html.postq.dark .rd-liquid-glass__active {
 }
 @media (prefers-reduced-motion: reduce) {
   .rd-liquid-glass__slider,
-  .rd-tab-icon > * {
+  .rd-tab-icon > *,
+  .rd-mobile-tab__icon {
     transition: none;
   }
 }

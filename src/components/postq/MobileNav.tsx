@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
@@ -6,6 +6,7 @@ import { ticketNotificationsApi } from '@/api/ticketNotifications';
 import { balanceApi } from '@/api/balance';
 import { API } from '@/config/constants';
 import { useCurrency } from '@/hooks/useCurrency';
+import { useCompactOnScroll } from '@/hooks/useCompactOnScroll';
 import { HIDDEN_UNDER_KEYBOARD, useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
 import { cn } from '@/lib/utils';
 import { usePlatform } from '@/platform';
@@ -99,8 +100,8 @@ export function MobileHeader({ topInset }: { topInset: number }) {
             to="/"
             aria-label={t('nav.dashboard')}
             className={cn(
-              'rd-liquid-glass flex h-14 shrink-0 items-center rounded-[24px] transition-[padding] duration-300 ease-out motion-reduce:transition-none',
-              // Свёрнутый — ровный квадрат 56×56, как «Назад» рядом. Знак
+              'rd-liquid-glass flex h-14 shrink-0 items-center rounded-full transition-[padding] duration-300 ease-out motion-reduce:transition-none',
+              // Свёрнутый — ровный круг 56×56, как «Назад» рядом. Знак
               // 24.67px в окне 26px (чтобы не срезать скругление), поэтому
               // справа на 1.33px меньше: рамка 1 + 14.67 + 26 + 13.33 + 1,
               // и видимые зазоры вокруг знака равны.
@@ -130,7 +131,7 @@ export function MobileHeader({ topInset }: { topInset: number }) {
           to="/balance"
           data-onboarding="balance"
           aria-label={`${t('postq.dashboard.balance')}: ${t('postq.dashboard.topUp')}`}
-          className="rd-liquid-glass flex h-14 min-w-0 shrink items-center gap-3 rounded-[24px] pl-4 pr-3 transition-transform active:scale-[0.98]"
+          className="rd-liquid-glass flex h-14 min-w-0 shrink items-center gap-3 rounded-full pl-4 pr-3 transition-transform active:scale-[0.98]"
         >
           <span className="truncate whitespace-nowrap text-[20px] font-bold leading-6 text-[var(--rd-heading)]">
             {rubles == null
@@ -140,7 +141,7 @@ export function MobileHeader({ topInset }: { topInset: number }) {
           <span
             aria-hidden
             className={cn(
-              'flex size-8 shrink-0 items-center justify-center rounded-[12px] transition-colors',
+              'flex size-8 shrink-0 items-center justify-center rounded-full transition-colors',
               softTopUp
                 ? 'bg-[var(--rd-action-soft)] text-[var(--rd-on-soft)]'
                 : 'bg-[var(--rd-action)] text-[var(--rd-on-action)]',
@@ -196,13 +197,20 @@ export function MobileMoreCard() {
   );
 }
 
-/** Bottom bar on phones: the cabinet's main sections. */
+/**
+ * Bottom bar on phones: the cabinet's main sections, as in servix — a full
+ * pill with one pill-shaped lozenge sliding to the active tab — with a small
+ * caption under each icon. The tab's accessible name also carries the badge.
+ * Scrolling down folds it to icons only on a smaller bar; scrolling up
+ * brings it back (iOS tab bar).
+ */
 export function MobileTabBar({ hidden }: { hidden?: boolean }) {
   const { t } = useTranslation();
   const location = useLocation();
   const { haptic } = usePlatform();
   const isKeyboardOpen = useVirtualKeyboard();
   const unread = useUnreadTickets();
+  const compact = useCompactOnScroll(!(isKeyboardOpen || hidden));
 
   // Навигация идёт в startTransition: адрес меняется, только когда новый экран
   // отрисован. Подложка и иконка переезжают сразу по нажатию, а не ждут этого —
@@ -232,9 +240,11 @@ export function MobileTabBar({ hidden }: { hidden?: boolean }) {
   return (
     <nav
       aria-label={t('nav.main', 'Навигация кабинета')}
+      data-compact={compact || undefined}
       className={cn(
-        'fixed z-50 flex h-[var(--mobile-nav-height)] items-stretch gap-1 rounded-[25px] p-2 transition-opacity duration-200 lg:hidden',
-        'rd-liquid-glass',
+        // Сворачивание — только transform и opacity (postq.css, .rd-tabbar):
+        // размер и место панели в раскладке не меняются, кадры собирает GPU.
+        'rd-tabbar fixed z-50 flex h-[var(--mobile-nav-height)] items-stretch gap-1 p-[9px] transition-opacity duration-200 lg:hidden',
         (isKeyboardOpen || hidden) && HIDDEN_UNDER_KEYBOARD,
       )}
       style={{
@@ -243,54 +253,66 @@ export function MobileTabBar({ hidden }: { hidden?: boolean }) {
         right: 'max(16px, env(safe-area-inset-right, 0px))',
       }}
     >
-      <div className="relative flex flex-1 items-stretch gap-1">
-        {/* One lozenge that slides to the active tab (iOS tab bar), instead of
-          each tab painting its own background. */}
-        <span
-          aria-hidden
-          className={cn(
-            'rd-liquid-glass__active rd-liquid-glass__slider pointer-events-none absolute inset-y-0 left-0 rounded-[18px]',
-            activeIndex < 0 && 'opacity-0',
-          )}
-          style={{
-            width: `calc((100% - ${(tabs.length - 1) * 4}px) / ${tabs.length})`,
-            transform: `translateX(calc(${Math.max(activeIndex, 0)} * (100% + 4px)))`,
-          }}
-        />
-        {tabs.map((tab) => {
-          const active = isActive(tab.to);
-          return (
-            <Link
-              key={tab.to}
-              to={tab.to}
-              data-onboarding={tab.to === '/support' ? 'support' : undefined}
-              aria-current={active ? 'page' : undefined}
-              onClick={() => {
-                haptic.impact('light');
-                if (!active) setTap({ to: tab.to, from: location.pathname });
-              }}
-              className={cn(
-                'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[18px] transition-transform duration-200 active:scale-[0.92]',
-                active
-                  ? 'text-[var(--rd-heading)]'
-                  : 'text-[var(--rd-body)] hover:text-[var(--rd-heading)]',
-              )}
-            >
-              <span className="relative flex size-6 items-center justify-center">
-                {tab.icon ? <TabIcon name={tab.icon} active={active} /> : <UserAvatar size={24} />}
-                {!!tab.badge && (
-                  <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--rd-action)] px-1 text-[12px] font-medium leading-none text-white">
-                    {tab.badge > 9 ? '9+' : tab.badge}
-                  </span>
-                )}
-              </span>
-              <span className="max-w-full truncate px-1 text-[12px] font-medium leading-4">
-                {tab.label}
-              </span>
-            </Link>
-          );
-        })}
+      {/* Стекло с подложкой — свой слой: при сворачивании он целиком
+          масштабируется от нижней кромки, а иконки над ним только сдвигаются. */}
+      <div aria-hidden className="rd-tabbar__glass rd-liquid-glass pointer-events-none">
+        <div className="absolute inset-2">
+          {/* One lozenge that slides to the active tab (iOS tab bar), instead of
+            each tab painting its own background. */}
+          <span
+            className={cn(
+              'rd-liquid-glass__active rd-liquid-glass__slider absolute inset-y-0 left-0 rounded-full',
+              activeIndex < 0 && 'opacity-0',
+            )}
+            style={{
+              width: `calc((100% - ${(tabs.length - 1) * 4}px) / ${tabs.length})`,
+              transform: `translateX(calc(${Math.max(activeIndex, 0)} * (100% + 4px)))`,
+            }}
+          />
+        </div>
       </div>
+      {tabs.map((tab, index) => {
+        const active = isActive(tab.to);
+        return (
+          <Link
+            key={tab.to}
+            to={tab.to}
+            data-onboarding={tab.to === '/support' ? 'support' : undefined}
+            aria-current={active ? 'page' : undefined}
+            aria-label={tab.badge ? `${tab.label}: ${tab.badge}` : tab.label}
+            onClick={() => {
+              haptic.impact('light');
+              if (!active) setTap({ to: tab.to, from: location.pathname });
+            }}
+            // Место таба от центра панели, в ширинах таба: по нему он съезжает
+            // к центру, когда стекло сжимается.
+            style={{ '--tab-offset': index - (tabs.length - 1) / 2 } as CSSProperties}
+            className={cn(
+              // Нажатие сжимает иконку, а не весь таб: ячейка широкая и
+              // пустая, её масштаб только дёргал иконку вокруг далёкого центра.
+              'rd-mobile-tab rd-tabbar__tab relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-full',
+              active
+                ? 'text-[var(--rd-heading)]'
+                : 'text-[var(--rd-body)] hover:text-[var(--rd-heading)]',
+            )}
+          >
+            <span className="rd-mobile-tab__icon relative flex size-6 items-center justify-center">
+              {tab.icon ? <TabIcon name={tab.icon} active={active} /> : <UserAvatar size={24} />}
+              {!!tab.badge && (
+                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--rd-action)] px-1 text-[12px] font-medium leading-none text-white">
+                  {tab.badge > 9 ? '9+' : tab.badge}
+                </span>
+              )}
+            </span>
+            <span
+              aria-hidden
+              className="rd-tabbar__label max-w-full truncate px-1 text-[11px] font-medium leading-[13px]"
+            >
+              {tab.label}
+            </span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }
