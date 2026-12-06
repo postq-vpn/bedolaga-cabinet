@@ -9,13 +9,7 @@ import { pickBestValue } from '@/utils/bestValue';
 import { getLocalizedApiErrorMessage } from '@/utils/api-error-display';
 import { TopUpDialog } from '../payment/TopUpDialog';
 import { savePendingGift } from './pendingPurchase';
-import {
-  ConfirmRow,
-  MobileTotalBar,
-  PeriodTile,
-  WizardHeading,
-  WizardProgress,
-} from './wizardParts';
+import { ConfirmRow, MobileTotalBar, PeriodTile, WizardHeading } from './wizardParts';
 
 type Step = 1 | 2;
 
@@ -149,14 +143,8 @@ export function GiftWizard({
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Under the page tabs a plain «Шаг 1 из 2» looked lost on phones: the
-          stepper itself is shown everywhere, and step 1 in it leads back. */}
-      <WizardProgress
-        alwaysVisible
-        titles={[t('postq.purchase.step1'), t('postq.gift.stepConfirm')]}
-        step={step}
-        onStep={(n) => setStep(n as Step)}
-      />
+      {/* Без степпера: шагов всего два, а назад со второго ведёт «Изменить
+          срок» в карточке подтверждения. */}
       <WizardHeading as="h2" title={headings[step][0]} text={headings[step][1]} />
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
