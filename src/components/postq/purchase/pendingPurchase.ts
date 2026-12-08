@@ -17,12 +17,19 @@ export interface PendingPurchase {
 }
 
 const KEY = 'postq-pending-purchase';
-/** A top-up older than this is not tied to the purchase any more. */
-export const PENDING_PURCHASE_TTL_MS = 24 * 60 * 60 * 1000;
+/**
+ * A top-up older than this is not tied to the purchase any more. Short on
+ * purpose: usePendingPurchase() restarts on every visit, and a forgotten
+ * intent used to wait a whole day and then spend a top-up made for something
+ * else (a renewal paid from the balance page bought a gift instead).
+ */
+export const PENDING_PURCHASE_TTL_MS = 30 * 60 * 1000;
 
 export const PENDING_PURCHASE_EVENT = 'postq-pending-purchase';
 
 export function savePendingPurchase(p: PendingPurchase) {
+  // One intent at a time: the money is for what was chosen last.
+  safeLocal.removeItem(GIFT_KEY);
   safeLocal.setJson(KEY, p);
   // The payment may open in another tab/app while this one stays open.
   window.dispatchEvent(new Event(PENDING_PURCHASE_EVENT));
@@ -57,6 +64,7 @@ export interface PendingGift {
 const GIFT_KEY = 'postq-pending-gift';
 
 export function savePendingGift(g: PendingGift) {
+  safeLocal.removeItem(KEY);
   safeLocal.setJson(GIFT_KEY, g);
   window.dispatchEvent(new Event(PENDING_PURCHASE_EVENT));
 }
@@ -73,4 +81,13 @@ export function loadPendingGift(): PendingGift | null {
 
 export function clearPendingGift() {
   safeLocal.removeItem(GIFT_KEY);
+}
+
+/**
+ * A top-up started anywhere but a purchase wizard is just a top-up: whatever
+ * purchase was left waiting must not take that money.
+ */
+export function clearPendingIntents() {
+  clearPendingPurchase();
+  clearPendingGift();
 }

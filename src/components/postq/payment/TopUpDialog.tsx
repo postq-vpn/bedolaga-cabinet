@@ -13,6 +13,7 @@ import { RdDialog } from '../RdDialog';
 import { RdIcon } from '../RdIcon';
 import { PaymentMethodGlyph } from './PaymentSidebar';
 import { stripLeadingEmoji } from '@/utils/stripLeadingEmoji';
+import { clearPendingIntents } from '../purchase/pendingPurchase';
 
 /**
  * Top-up in a popup (no frame yet, same system): pick a payment method and
@@ -79,7 +80,10 @@ export function TopUpDialog({
     onSuccess: async (data) => {
       const url = data.payment_url;
       if (!url || !method) return;
-      await onBeforePay?.();
+      // From a purchase wizard the purchase is remembered; any other top-up
+      // drops a forgotten one so it can't take this money.
+      if (onBeforePay) await onBeforePay();
+      else clearPendingIntents();
       saveTopUpPendingInfo({
         amount_kopeks: data.amount_kopeks,
         method_id: method.id,

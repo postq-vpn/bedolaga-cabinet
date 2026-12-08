@@ -24,6 +24,7 @@ import { copyToClipboard } from '@/utils/clipboard';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { CheckIcon, CopyIcon, ExternalLinkBoldIcon } from '@/components/icons';
 import { stripLeadingEmoji } from '@/utils/stripLeadingEmoji';
+import { clearPendingIntents } from '@/components/postq/purchase/pendingPurchase';
 
 const getPreferredOptionId = (options?: PaymentMethod['options']) => {
   if (!options || options.length === 0) return null;
@@ -187,7 +188,11 @@ export default function TopUpAmount() {
   }, [method?.id, method?.options, selectedOption]);
 
   const starsPaymentMutation = useMutation({
-    mutationFn: (amountKopeks: number) => balanceApi.createStarsInvoice(amountKopeks),
+    mutationFn: (amountKopeks: number) => {
+      // A plain top-up: a purchase left waiting must not spend this money.
+      clearPendingIntents();
+      return balanceApi.createStarsInvoice(amountKopeks);
+    },
     onSuccess: async (data) => {
       if (!data.invoice_url) {
         setError(t('balance.errors.noPaymentLink'));
@@ -229,6 +234,8 @@ export default function TopUpAmount() {
   >({
     mutationFn: (amountKopeks: number) => {
       if (!method) throw new Error('Method not loaded');
+      // A plain top-up: a purchase left waiting must not spend this money.
+      clearPendingIntents();
       if (method.id === 'antilopay') {
         return balanceApi.createTopUp(
           amountKopeks,
