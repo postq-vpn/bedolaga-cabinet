@@ -389,7 +389,7 @@ export default function Dashboard() {
     // the empty case falls through to the trial / purchase block below.
     if (multiSubData?.subscriptions && multiSubData.subscriptions.length > 0) {
       subscriptionBlock = (
-        <section className="rd-card rd-card--lg flex flex-col gap-6">
+        <section data-snow="2" className="rd-card rd-card--lg flex flex-col gap-6">
           <div className="flex items-center justify-between gap-4">
             <h2 className="rd-h5 text-[var(--rd-heading)]">{t('postq.dashboard.subscriptions')}</h2>
             <Link to="/subscriptions" className="rd-p-md rd-link-action">

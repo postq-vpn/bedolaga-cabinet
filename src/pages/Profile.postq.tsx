@@ -6,6 +6,7 @@ import { usePlatform } from '@/platform';
 import { copyToClipboard } from '@/utils/clipboard';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '../store/auth';
+import { useSnowStore } from '@/store/snow';
 import { displayName } from '../utils/displayName';
 import { authApi } from '../api/auth';
 import { isValidEmail } from '../utils/validation';
@@ -28,6 +29,8 @@ export default function Profile() {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
+  const snowEnabled = useSnowStore((state) => state.enabled);
+  const toggleSnow = useSnowStore((state) => state.toggle);
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -481,6 +484,24 @@ export default function Profile() {
           <div className="order-4 lg:order-none">
             <NotificationsCard />
           </div>
+          <section className="rd-card rd-card--lg hidden items-center justify-between gap-8 lg:flex">
+            <div className="rd-p-md flex min-w-0 flex-1 flex-col gap-1">
+              <span className="font-medium text-[var(--rd-heading)]">
+                {t('postq.profile.snowTitle')}
+              </span>
+              <span className="text-[var(--rd-placeholder)]">
+                {t('postq.profile.snowDescription')}
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={snowEnabled}
+              aria-label={t('postq.profile.snowTitle')}
+              onClick={toggleSnow}
+              className="rd-switch !h-7 !w-12 after:!size-[22px] aria-checked:after:!translate-x-5"
+            />
+          </section>
           <div className="order-5 empty:hidden lg:order-none">
             <InfoCard />
           </div>

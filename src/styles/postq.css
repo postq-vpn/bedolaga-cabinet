@@ -209,7 +209,12 @@ html.postq :where(button, input, textarea, select) {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+html.postq {
+  background-color: var(--rd-page);
+  scrollbar-gutter: stable;
+}
 html.postq body {
+  width: auto;
   background-color: var(--rd-page);
   font-family: var(--font-display);
 }
@@ -973,5 +978,196 @@ html.postq .rd-sheet[data-state="open"] {
 @media (prefers-reduced-motion: reduce) {
   html.postq .rd-sheet[data-state="open"] {
     animation: none;
+  }
+}
+
+/* ─── Winter snow caps on selected dashboard cards (toggled via html.snow) ─ */
+html.postq {
+  /* 4 разных сугроба: ровная линия сидит строго на верхней грани карточки,
+     а отдельные мягкие язычки частично свисают на саму карточку (4-7px вниз). */
+  /* Форма 1 (Баланс): линия крыши y=9, мягкий свес слева до y=15 */
+  --rd-snow-cap-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 116 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23eef5ff'/%3E%3Cstop offset='65%25' stop-color='%23dceaff'/%3E%3Cstop offset='100%25' stop-color='%23c4ddfe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,9 C12,2 28,0 46,1 C64,2 78,4 94,5 C104,6 111,7 116,9 L68,9 C60,9 56,15 47,15 C38,15 36,9 26,9 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  /* Форма 2 (Подписка, слева): линия крыши y=11, два разных свеса до y=18 и y=15 */
+  --rd-snow-cap-2a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 18'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23eef5ff'/%3E%3Cstop offset='65%25' stop-color='%23dceaff'/%3E%3Cstop offset='100%25' stop-color='%23c4ddfe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,11 C16,3 36,0 58,1 C80,2 94,5 112,3 C132,1 154,4 176,11 L138,11 C132,11 129,15 122,15 C115,15 112,11 104,11 L76,11 C68,11 64,18 54,18 C44,18 40,11 30,11 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  /* Форма 3 (Подписка, справа): линия крыши y=8, компактный свес до y=13 */
+  --rd-snow-cap-2b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23eef5ff'/%3E%3Cstop offset='65%25' stop-color='%23dceaff'/%3E%3Cstop offset='100%25' stop-color='%23c4ddfe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,8 C14,3 28,0 44,1 C60,2 72,4 84,8 L62,8 C56,8 53,13 46,13 C39,13 36,8 28,8 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  /* Форма 4 (Рефералка): линия крыши y=10, мягкий свес справа до y=16 */
+  --rd-snow-cap-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 17'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23eef5ff'/%3E%3Cstop offset='65%25' stop-color='%23dceaff'/%3E%3Cstop offset='100%25' stop-color='%23c4ddfe'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,10 C24,5 52,4 76,2 C96,0 120,2 140,10 L124,10 C116,10 112,16 102,16 C92,16 88,10 78,10 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+}
+html.postq.dark {
+  --rd-snow-cap-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 116 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='72%25' stop-color='%23eef5ff'/%3E%3Cstop offset='100%25' stop-color='%23cfe2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,9 C12,2 28,0 46,1 C64,2 78,4 94,5 C104,6 111,7 116,9 L68,9 C60,9 56,15 47,15 C38,15 36,9 26,9 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  --rd-snow-cap-2a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 176 18'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='72%25' stop-color='%23eef5ff'/%3E%3Cstop offset='100%25' stop-color='%23cfe2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,11 C16,3 36,0 58,1 C80,2 94,5 112,3 C132,1 154,4 176,11 L138,11 C132,11 129,15 122,15 C115,15 112,11 104,11 L76,11 C68,11 64,18 54,18 C44,18 40,11 30,11 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  --rd-snow-cap-2b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='72%25' stop-color='%23eef5ff'/%3E%3Cstop offset='100%25' stop-color='%23cfe2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,8 C14,3 28,0 44,1 C60,2 72,4 84,8 L62,8 C56,8 53,13 46,13 C39,13 36,8 28,8 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  --rd-snow-cap-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 17'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='72%25' stop-color='%23eef5ff'/%3E%3Cstop offset='100%25' stop-color='%23cfe2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,10 C24,5 52,4 76,2 C96,0 120,2 140,10 L124,10 C116,10 112,16 102,16 C92,16 88,10 78,10 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+}
+html.postq.snow [data-snow] {
+  position: relative;
+}
+html.postq.snow [data-snow]::before,
+html.postq.snow [data-snow="2"]::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+/* Вариант 1 (Баланс): сугроб с мягким свесом слева */
+html.postq.snow [data-snow="1"]::before {
+  top: -8px;
+  left: 32px;
+  width: 116px;
+  height: 16px;
+  background-image: var(--rd-snow-cap-1);
+}
+/* Вариант 2 (Подписка): длинный двугорбый слева + маленькая горка справа */
+html.postq.snow [data-snow="2"]::before {
+  top: -10px;
+  left: 40px;
+  width: 176px;
+  height: 18px;
+  background-image: var(--rd-snow-cap-2a);
+}
+html.postq.snow [data-snow="2"]::after {
+  top: -7px;
+  right: 96px;
+  width: 84px;
+  height: 14px;
+  background-image: var(--rd-snow-cap-2b);
+}
+/* Вариант 3 (Реферальная программа): пологий сугроб со свесом справа */
+html.postq.snow [data-snow="3"]::before {
+  top: -9px;
+  right: 64px;
+  width: 140px;
+  height: 17px;
+  background-image: var(--rd-snow-cap-3);
+}
+@media (max-width: 639px) {
+  html.postq.snow [data-snow="2"]::before {
+    top: -8px;
+    left: 28px;
+    width: 136px;
+    height: 14px;
+  }
+  html.postq.snow [data-snow="2"]::after {
+    top: -6px;
+    right: 36px;
+    width: 68px;
+    height: 11px;
+  }
+  html.postq.snow [data-snow="3"]::before {
+    top: -8px;
+    right: 40px;
+    width: 120px;
+    height: 15px;
+  }
+}
+
+/* ─── Warm LED fairy-lights garland on GiftBanner ─────────────────────────── */
+@keyframes rd-fairy-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.rd-fairy-bulb {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: opacity;
+  animation: rd-fairy-glow 3.2s ease-in-out infinite;
+}
+.rd-fairy-bulb--warm {
+  background: #fff6d6;
+  box-shadow:
+    0 0 6px 2px rgba(255, 200, 87, 0.85),
+    0 0 16px 5px rgba(255, 180, 60, 0.35);
+}
+.rd-fairy-bulb--pink {
+  background: #ffe0ee;
+  box-shadow:
+    0 0 6px 2px rgba(255, 33, 129, 0.85),
+    0 0 16px 5px rgba(255, 33, 129, 0.35);
+}
+.rd-fairy-bulb--blue {
+  background: #e0f5ff;
+  box-shadow:
+    0 0 6px 2px rgba(56, 189, 248, 0.85),
+    0 0 16px 5px rgba(56, 189, 248, 0.35);
+}
+.rd-fairy-bulb--green {
+  background: #dcffef;
+  box-shadow:
+    0 0 6px 2px rgba(52, 211, 153, 0.85),
+    0 0 16px 5px rgba(52, 211, 153, 0.35);
+}
+html.postq:not(.dark) .rd-fairy-bulb--warm {
+  background: #ffb72b;
+  box-shadow:
+    0 0 5px 1px rgba(245, 166, 35, 0.7),
+    0 0 12px 3px rgba(245, 166, 35, 0.25);
+}
+html.postq:not(.dark) .rd-fairy-bulb--pink {
+  background: #ff2181;
+  box-shadow:
+    0 0 5px 1px rgba(255, 33, 129, 0.65),
+    0 0 12px 3px rgba(255, 33, 129, 0.22);
+}
+html.postq:not(.dark) .rd-fairy-bulb--blue {
+  background: #0ea5e9;
+  box-shadow:
+    0 0 5px 1px rgba(14, 165, 233, 0.65),
+    0 0 12px 3px rgba(14, 165, 233, 0.22);
+}
+html.postq:not(.dark) .rd-fairy-bulb--green {
+  background: #23b26d;
+  box-shadow:
+    0 0 5px 1px rgba(35, 178, 109, 0.65),
+    0 0 12px 3px rgba(35, 178, 109, 0.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-fairy-bulb {
+    animation: none;
+  }
+}
+
+/* ─── Background CSS snowfall (GPU-only translate3d, safe under backdrop-filter) ─ */
+html.postq {
+  --rd-flake-color: #8aaee0;
+}
+html.postq.dark {
+  --rd-flake-color: #ffffff;
+}
+@keyframes rd-snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--rd-flake-drift, 16px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(0, calc(100vh + 16px), 0);
+  }
+}
+.rd-snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: var(--rd-flake-color);
+  will-change: transform;
+  animation-name: rd-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-snowflake {
+    animation: none;
+    display: none;
   }
 }

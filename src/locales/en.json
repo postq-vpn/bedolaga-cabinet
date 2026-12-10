@@ -10156,6 +10156,9 @@
     "profile": {
       "title": "Profile",
       "subtitle": "Your account, sign-in methods and only the notifications you need",
+      "appearance": "Appearance",
+      "snowTitle": "Winter snow",
+      "snowDescription": "Falling snow in the background and snow caps on cards",
       "personalAccount": "Personal account",
       "telegramId": "Telegram ID",
       "username": "Username",

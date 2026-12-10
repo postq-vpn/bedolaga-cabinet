@@ -10283,6 +10283,9 @@
     "profile": {
       "title": "Профиль",
       "subtitle": "Ваш аккаунт, способы входа и только нужные уведомления",
+      "appearance": "Оформление",
+      "snowTitle": "Снег в кабинете",
+      "snowDescription": "Падающий снег на фоне и сугробы на карточках",
       "personalAccount": "Личный аккаунт",
       "telegramId": "Telegram ID",
       "username": "Имя пользователя",

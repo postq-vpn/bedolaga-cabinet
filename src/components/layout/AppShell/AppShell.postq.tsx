@@ -13,6 +13,7 @@ import { PromptDialogHost } from '@/components/PromptDialogHost';
 import { MobileHeader, MobileTabBar, isMobileTabScreen } from '@/components/postq/MobileNav';
 import { useChatFocus } from '@/components/postq/chatFocus';
 import { CabinetHeader } from '@/components/postq/CabinetHeader';
+import { Snowfall } from '@/components/postq/Snowfall';
 import {
   BackButton,
   useShowBackButton,
@@ -61,6 +62,9 @@ export function AppShell({ children }: AppShellProps) {
       data-mobile-nav={showMobileNav ? 'on' : 'off'}
       style={{ '--rd-top-inset': `${topSafeArea}px` } as CSSProperties}
     >
+      {/* Background snowfall (toggled in Profile) */}
+      <Snowfall />
+
       {/* Global components */}
       <WebSocketNotifications />
       <CampaignBonusNotifier />
@@ -87,7 +91,7 @@ export function AppShell({ children }: AppShellProps) {
       {/* Боковые отступы не меньше вырезов (альбомная ориентация iPhone); снизу —
           просвет под панелью: фиксированные 112px в standalone iOS не хватало,
           и низ контента уходил под неё. */}
-      <main className="relative mx-auto max-w-6xl py-6 lg:max-w-[1488px] pb-[calc(var(--mobile-nav-clearance)+0.5rem)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] lg:px-6 lg:pb-8">
+      <main className="relative z-[1] mx-auto max-w-6xl py-6 lg:max-w-[1488px] pb-[calc(var(--mobile-nav-clearance)+0.5rem)] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] lg:px-6 lg:pb-8">
         {/* Desktop «Назад», by the page title (the header is wider than the
             content, so there it sat far off at the window edge). Wide screens:
             in the margin left of the title (the bare chevron 8px from it), centred on

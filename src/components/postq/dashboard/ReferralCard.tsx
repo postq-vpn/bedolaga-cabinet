@@ -10,7 +10,7 @@ export function ReferralCard({ info }: { info: ReferralInfo }) {
   const earned = info.total_earnings_rubles;
 
   return (
-    <section className="rd-card rd-card--lg flex flex-col gap-8">
+    <section data-snow="3" className="rd-card rd-card--lg flex flex-col gap-8">
       <div className="flex items-center justify-between gap-4">
         <h2 className="rd-h5 text-[var(--rd-heading)]">{t('postq.dashboard.referralTitle')}</h2>
         <CornerLink to="/referral" icon="arrow" label={t('postq.dashboard.referralOpen')} />

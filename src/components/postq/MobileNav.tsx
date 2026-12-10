@@ -17,6 +17,7 @@ import { RdIcon } from './RdIcon';
 import { RdImg } from './RdImg';
 import { TabIcon } from './TabIcon';
 import { ThemeIcon, useThemeSwitch } from './ThemeToggle';
+import { useSnowStore } from '@/store/snow';
 import { UserAvatar } from './UserAvatar';
 import { USEFUL_LINKS, externalProps } from './links';
 
@@ -162,6 +163,8 @@ export function MobileHeader({ topInset }: { topInset: number }) {
 export function MobileMoreCard() {
   const { t } = useTranslation();
   const { isDark, canToggle, switchTheme } = useThemeSwitch();
+  const snowEnabled = useSnowStore((state) => state.enabled);
+  const toggleSnow = useSnowStore((state) => state.toggle);
   const links = [{ label: t('nav.news', 'Новости'), href: NEWS_URL }, ...USEFUL_LINKS];
   const rowClass =
     'rd-p-lg flex min-h-14 items-center justify-between gap-3 py-3 text-[var(--rd-heading)]';
@@ -182,6 +185,17 @@ export function MobileMoreCard() {
           </span>
         </button>
       )}
+      <div className={cn(rowClass, 'border-b border-[var(--rd-divider)]')}>
+        <span>{t('postq.profile.snowTitle')}</span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={snowEnabled}
+          aria-label={t('postq.profile.snowTitle')}
+          onClick={toggleSnow}
+          className="rd-switch !h-7 !w-12 after:!size-[22px] aria-checked:after:!translate-x-5"
+        />
+      </div>
       {links.map((item, i) => (
         <a
           key={item.href}

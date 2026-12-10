@@ -218,7 +218,10 @@ export default function SubscriptionCardExpired({
   return (
     <>
       {accessNotice}
-      <section className={`rd-card rd-card--lg flex flex-col gap-8 ${className ?? ''}`}>
+      <section
+        data-snow="2"
+        className={`rd-card rd-card--lg flex flex-col gap-8 ${className ?? ''}`}
+      >
         <div className="flex flex-col gap-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-1">
