@@ -168,10 +168,14 @@ export function PurchaseWizard({
   const [topUpOpen, setTopUpOpen] = useState(false);
   // A paid subscription is renewed with its own device count (the quote says
   // `existing_paid_subscription`): it changes in the devices dialog, not here.
+  // For an expired/disabled subscription the dialog's /devices/price rejects
+  // with «Нет активной подписки», so never send the user into that dead end.
   const devicesViaDialog =
     subscriptionId !== undefined &&
     (quoteFailed ||
       (!!selection && !selection.selectable && selection.reason !== 'unlimited_devices'));
+  const canEditInDialog =
+    !renewing?.subscription?.is_expired && renewing?.subscription?.status !== 'disabled';
   const [devicesOpen, setDevicesOpen] = useState(false);
   // Leaving to pay: remember the purchase so it's issued when the money lands.
   const rememberPurchase = () =>
@@ -516,13 +520,15 @@ export function PurchaseWizard({
                   <p className="rd-p-lg text-center text-[var(--rd-body)]">
                     {t('postq.purchase.renewalDevices')}
                   </p>
-                  <button
-                    type="button"
-                    className="rd-link-action"
-                    onClick={() => setDevicesOpen(true)}
-                  >
-                    {t('postq.purchase.changeCount')}
-                  </button>
+                  {canEditInDialog && (
+                    <button
+                      type="button"
+                      className="rd-link-action"
+                      onClick={() => setDevicesOpen(true)}
+                    >
+                      {t('postq.purchase.changeCount')}
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-4 py-6">
