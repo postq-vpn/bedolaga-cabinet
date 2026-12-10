@@ -27,7 +27,7 @@ export function UserAvatar({
   className?: string;
 }) {
   const user = useAuthStore((s) => s.user);
-  const { src, onError } = useUserAvatar(user);
+  const { src, onError } = useUserAvatar();
   const name = displayName(user) || undefined;
 
   if (src) {
@@ -39,6 +39,8 @@ export function UserAvatar({
         height={size}
         onError={onError}
         referrerPolicy="no-referrer"
+        fetchPriority="high"
+        decoding="async"
         className={cn('shrink-0 rounded-full object-cover', className)}
         style={{ width: size, height: size }}
       />

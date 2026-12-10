@@ -317,7 +317,11 @@ export const routes = new Map([
       const email = String(body.email || '').toLowerCase();
       if (email.startsWith('taken@') || email.startsWith('both@')) {
         const token = `mock-merge-${Date.now()}`;
-        mergeTokens.set(token, { email, both: email.startsWith('both@'), until: Date.now() + 10 * 60 * 1000 });
+        mergeTokens.set(token, {
+          email,
+          both: email.startsWith('both@'),
+          until: Date.now() + 10 * 60 * 1000,
+        });
         return { message: 'merge required', merge_required: true, merge_token: token };
       }
       db.user.email = email;
@@ -329,22 +333,44 @@ export const routes = new Map([
     'GET /cabinet/auth/merge/:token',
     ({ params }) => {
       const m = mergeTokens.get(params.token);
-      if (!m || m.until < Date.now()) return { __status: 404, body: { detail: 'Merge token not found' } };
+      if (!m || m.until < Date.now())
+        return { __status: 404, body: { detail: 'Merge token not found' } };
       const sub = db.subscriptions[0];
       const mine = sub
-        ? { tariff_name: sub.tariff_name ?? 'PostqVPN', status: sub.status, end_date: sub.end_date, traffic_limit_gb: sub.traffic_limit_gb, device_limit: sub.device_limit }
+        ? {
+            tariff_name: sub.tariff_name ?? 'PostqVPN',
+            status: sub.status,
+            end_date: sub.end_date,
+            traffic_limit_gb: sub.traffic_limit_gb,
+            device_limit: sub.device_limit,
+          }
         : null;
       return {
         primary: {
-          id: db.user.id, username: db.user.username, first_name: db.user.first_name, email: db.user.email,
+          id: db.user.id,
+          username: db.user.username,
+          first_name: db.user.first_name,
+          email: db.user.email,
           auth_methods: ['telegram', ...(db.user.email ? ['email'] : [])],
-          balance_kopeks: db.user.balance_kopeks, subscription: mine, created_at: db.user.created_at ?? null,
+          balance_kopeks: db.user.balance_kopeks,
+          subscription: mine,
+          created_at: db.user.created_at ?? null,
         },
         secondary: {
-          id: 2, username: null, first_name: null, email: m.email, auth_methods: ['email'],
+          id: 2,
+          username: null,
+          first_name: null,
+          email: m.email,
+          auth_methods: ['email'],
           balance_kopeks: 12000,
           subscription: m.both
-            ? { tariff_name: 'PostqVPN', status: 'active', end_date: inDays(40), traffic_limit_gb: 0, device_limit: 5 }
+            ? {
+                tariff_name: 'PostqVPN',
+                status: 'active',
+                end_date: inDays(40),
+                traffic_limit_gb: 0,
+                device_limit: 5,
+              }
             : null,
           created_at: inDays(-90),
         },
@@ -486,7 +512,9 @@ export const routes = new Map([
     //   anything else — not found
     'POST /cabinet/promocode/activate',
     ({ body }) => {
-      const code = String(body.code || '').trim().toUpperCase();
+      const code = String(body.code || '')
+        .trim()
+        .toUpperCase();
       const fail = (c, message) => ({ __status: 400, body: { detail: { code: c, message } } });
       db.usedPromocodes ??= new Set();
       if (code === 'OLD') return fail('expired', 'Promocode expired');
@@ -740,7 +768,7 @@ export const routes = new Map([
       const s = db.subscriptions[0];
       if (s) s.autopay_enabled = !!body.enabled;
       // As in the bot: balance auto-renewal replaces the SBP binding.
-      if (s && s.autopay_enabled) cancelSbp(s.id);
+      if (s?.autopay_enabled) cancelSbp(s.id);
       return { success: true, autopay_enabled: s?.autopay_enabled ?? false };
     },
   ],
@@ -787,7 +815,12 @@ export const routes = new Map([
       const d = db.promoDiscount;
       const active = !!d && (!d.expires_at || Date.parse(d.expires_at) > Date.now());
       return active
-        ? { discount_percent: d.percent, source: d.source, expires_at: d.expires_at, is_active: true }
+        ? {
+            discount_percent: d.percent,
+            source: d.source,
+            expires_at: d.expires_at,
+            is_active: true,
+          }
         : { discount_percent: 0, source: null, expires_at: null, is_active: false };
     },
   ],

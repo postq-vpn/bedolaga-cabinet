@@ -973,7 +973,7 @@ export default function Subscription() {
       )}
 
       {/* Daily Subscription Pause */}
-      {subscription && subscription.is_daily && !subscription.is_trial && (
+      {subscription?.is_daily && !subscription.is_trial && (
         <div
           className="relative overflow-hidden rounded-3xl"
           style={{

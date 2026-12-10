@@ -10,12 +10,27 @@ export interface ContestInfo {
   already_played: boolean;
 }
 
+/** Fields the cabinet reads from game_data; which ones are set depends on game_type. */
+export interface ContestGameFields {
+  /** quest / locks: number of cells. */
+  total?: number;
+  grid_size?: number;
+  secret?: string;
+  /** server: flags to pick from. */
+  flags?: string[];
+  /** blitz. */
+  button_text?: string;
+  /** cipher / emoji / anagram. */
+  question?: string;
+  letters?: string;
+  [key: string]: unknown;
+}
+
 export interface ContestGameData {
   round_id: number;
   game_type: string;
   // Dynamic game data from backend - shape depends on game_type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  game_data: Record<string, any>;
+  game_data: ContestGameFields;
   instructions: string;
 }
 

@@ -1,6 +1,6 @@
 import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { uiLocale } from '@/utils/uiLocale';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { usePlatform } from '@/platform';
@@ -186,20 +186,20 @@ export default function Profile() {
     return () => clearTimeout(timer);
   }, [changeEmailStep, profilePlatform]);
 
-  // Auto-close success after 3s
-  useEffect(() => {
-    if (changeEmailStep !== 'success') return;
-    const timer = setTimeout(() => resetChangeEmail(), 3000);
-    return () => clearTimeout(timer);
-  }, [changeEmailStep]);
-
-  const resetChangeEmail = () => {
+  const resetChangeEmail = useCallback(() => {
     setChangeEmailStep(null);
     setNewEmail('');
     setChangeCode('');
     setChangeError(null);
     startResendCooldown(0);
-  };
+  }, [startResendCooldown]);
+
+  // Auto-close success after 3s
+  useEffect(() => {
+    if (changeEmailStep !== 'success') return;
+    const timer = setTimeout(() => resetChangeEmail(), 3000);
+    return () => clearTimeout(timer);
+  }, [changeEmailStep, resetChangeEmail]);
 
   const handleSendChangeCode = () => {
     setChangeError(null);

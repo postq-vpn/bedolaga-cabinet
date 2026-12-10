@@ -30,8 +30,7 @@ export function ConfirmDialogHost() {
               onClick={() => close(true)}
               className={cn(
                 'rd-btn flex-1',
-                request?.destructive &&
-                  '!bg-[var(--rd-error)] hover:!bg-[var(--rd-error-text)] hover:!opacity-90',
+                request?.destructive && '!bg-[var(--rd-error)] hover:!bg-[var(--rd-error-hover)]',
               )}
             >
               {request?.confirmLabel || 'OK'}

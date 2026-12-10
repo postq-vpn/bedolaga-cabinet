@@ -73,32 +73,33 @@ export function useFeatureFlags() {
     retry: false,
   });
 
-  const flags = {
-    referralEnabled: referralTerms ? referralTerms.is_enabled : cached.referralEnabled,
-    wheelEnabled: wheelConfig ? wheelConfig.is_enabled : cached.wheelEnabled,
-    hasContests: contestsCount ? contestsCount.count > 0 : cached.hasContests,
-    hasPolls: pollsCount ? pollsCount.count > 0 : cached.hasPolls,
-    giftEnabled: giftConfig ? giftConfig.enabled : cached.giftEnabled,
-  };
+  const referralEnabled = referralTerms ? referralTerms.is_enabled : cached.referralEnabled;
+  const wheelEnabled = wheelConfig ? wheelConfig.is_enabled : cached.wheelEnabled;
+  const hasContests = contestsCount ? contestsCount.count > 0 : cached.hasContests;
+  const hasPolls = pollsCount ? pollsCount.count > 0 : cached.hasPolls;
+  const giftEnabled = giftConfig ? giftConfig.enabled : cached.giftEnabled;
+  const hasAnyQueryData = Boolean(
+    referralTerms || wheelConfig || contestsCount || pollsCount || giftConfig,
+  );
 
   useEffect(() => {
-    if (!referralTerms && !wheelConfig && !contestsCount && !pollsCount && !giftConfig) return;
+    if (!hasAnyQueryData) return;
     try {
-      localStorage.setItem(FLAGS_CACHE_KEY, JSON.stringify(flags));
+      localStorage.setItem(
+        FLAGS_CACHE_KEY,
+        JSON.stringify({ referralEnabled, wheelEnabled, hasContests, hasPolls, giftEnabled }),
+      );
     } catch {
       // квоты/приватный режим — некритично
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    flags.referralEnabled,
-    flags.wheelEnabled,
-    flags.hasContests,
-    flags.hasPolls,
-    flags.giftEnabled,
-  ]);
+  }, [hasAnyQueryData, referralEnabled, wheelEnabled, hasContests, hasPolls, giftEnabled]);
 
   return {
-    ...flags,
+    referralEnabled,
+    wheelEnabled,
+    hasContests,
+    hasPolls,
+    giftEnabled,
     // Известно ли значение: из ответа (или его ошибки) либо из кэша. Главная
     // ждёт этого, чтобы баннер подарка и рефералка не появлялись позже
     // остального и не сдвигали страницу.

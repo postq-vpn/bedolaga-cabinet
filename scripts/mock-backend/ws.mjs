@@ -88,7 +88,10 @@ export function attachWs(server) {
       socket.destroy();
       return;
     }
-    const accept = crypto.createHash('sha1').update(key + GUID).digest('base64');
+    const accept = crypto
+      .createHash('sha1')
+      .update(key + GUID)
+      .digest('base64');
     socket.write(
       'HTTP/1.1 101 Switching Protocols\r\n' +
         'Upgrade: websocket\r\n' +

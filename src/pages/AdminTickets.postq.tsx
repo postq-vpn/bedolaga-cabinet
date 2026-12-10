@@ -122,7 +122,9 @@ export default function AdminTickets() {
     const urls = blobUrlsRef;
     return () => {
       uploadRef.current++;
-      urls.current.forEach((u) => URL.revokeObjectURL(u));
+      urls.current.forEach((u) => {
+        URL.revokeObjectURL(u);
+      });
     };
   }, []);
 
@@ -139,7 +141,10 @@ export default function AdminTickets() {
 
   const { data: ticket, isLoading: ticketLoading } = useQuery({
     queryKey: ['admin-ticket', selectedTicketId],
-    queryFn: () => adminApi.getTicket(selectedTicketId!),
+    queryFn: () => {
+      if (!selectedTicketId) throw new Error('Ticket ID is required');
+      return adminApi.getTicket(selectedTicketId);
+    },
     enabled: !!selectedTicketId,
     // A user may write while the chat is open.
     refetchInterval: 20000,
@@ -314,6 +319,7 @@ export default function AdminTickets() {
 
   const replyMutation = useMutation({
     mutationFn: async () => {
+      if (!selectedTicketId) throw new Error('Ticket ID is required');
       const ready = attachments.filter(
         (a): a is MediaAttachment & { fileId: string } => !!a.fileId,
       );
@@ -325,7 +331,7 @@ export default function AdminTickets() {
               media_items: ready.map((a) => ({ type: a.mediaType, file_id: a.fileId })),
             }
           : undefined;
-      await adminApi.replyToTicket(selectedTicketId!, replyText, media);
+      await adminApi.replyToTicket(selectedTicketId, replyText, media);
     },
     onSuccess: () => {
       setReplyText('');
@@ -578,7 +584,7 @@ export default function AdminTickets() {
                     {ticket.user?.telegram_id && (
                       <button
                         type="button"
-                        onClick={() => void copyToClipboard(String(ticket.user!.telegram_id))}
+                        onClick={() => void copyToClipboard(String(ticket.user?.telegram_id))}
                         title={t('admin.tickets.copyTelegramId')}
                         className="flex items-center gap-1 rounded-[6px] bg-[var(--rd-chip)] px-1.5 py-0.5 text-[var(--rd-caption)] transition-colors hover:bg-[var(--rd-chip-hover)]"
                       >
@@ -650,6 +656,7 @@ export default function AdminTickets() {
                           {msg.message_text && (
                             <div
                               className="rd-p-md whitespace-pre-wrap break-words text-[var(--rd-heading)] [&_a]:text-[var(--rd-action)] [&_a]:underline"
+                              // biome-ignore lint/security/noDangerouslySetInnerHtml: linkifyText() runs DOMPurify (only <a>, <br>).
                               dangerouslySetInnerHTML={{ __html: linkifyText(msg.message_text) }}
                             />
                           )}

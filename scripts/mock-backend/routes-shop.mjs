@@ -2,6 +2,9 @@
 
 import { db, nowIso, inDays, rub, subscriptionView } from './state.mjs';
 
+// OAuth accounts linked to the user: Google, to try «Отвязать» in the profile.
+const oauthLinked = new Set(['google']);
+
 const partner = {
   status: process.env.MOCK_PARTNER || 'none',
   application:
@@ -591,8 +594,20 @@ export const shopRoutes = [
           identifier: db.user.username ? `@${db.user.username}` : null,
         },
         { provider: 'email', linked: !!db.user.email, identifier: db.user.email },
+        ...['google', 'yandex', 'discord'].map((provider) => ({
+          provider,
+          linked: oauthLinked.has(provider),
+          identifier: oauthLinked.has(provider) ? 'user@example.com' : null,
+        })),
       ],
     }),
+  ],
+  [
+    'POST /cabinet/auth/account/unlink/:provider',
+    ({ params }) => {
+      oauthLinked.delete(params.provider);
+      return { success: true };
+    },
   ],
   ['GET /cabinet/notifications', () => db.notificationSettings],
   ['PATCH /cabinet/notifications', ({ body }) => Object.assign(db.notificationSettings, body)],

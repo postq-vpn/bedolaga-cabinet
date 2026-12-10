@@ -23,9 +23,8 @@ import { PageSkeleton, Skeleton } from '@/components/ui/skeleton';
 export default function SubscriptionPurchase() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const subscriptionId = searchParams.get('subscriptionId')
-    ? parseInt(searchParams.get('subscriptionId')!, 10)
-    : undefined;
+  const subscriptionIdParam = searchParams.get('subscriptionId');
+  const subscriptionId = subscriptionIdParam ? parseInt(subscriptionIdParam, 10) : undefined;
   const { isDark } = useTheme();
   const g = getGlassColors(isDark);
   // Витрина тарифов в двух видах. Обработчики и данные общие, различается

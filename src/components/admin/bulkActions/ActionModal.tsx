@@ -54,6 +54,7 @@ function ProgressView({ progress }: { progress: ProgressState }) {
   const logEndRef = useRef<HTMLDivElement>(null);
   const percentage = progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: log length is the trigger to scroll to the newest entry
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [progress.log.length]);

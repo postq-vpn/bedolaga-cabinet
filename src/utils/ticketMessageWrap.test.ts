@@ -26,9 +26,9 @@ const RENDERERS = [
   'src/components/admin/userDetail/TicketsTab.tsx',
 ];
 
-// className="..." непосредственно перед выводом тела сообщения
+// className="..." непосредственно перед выводом тела сообщения (допускаем biome-ignore между ними)
 const MESSAGE_BODY_RE =
-  /className="([^"]*)"\s*\n\s*dangerouslySetInnerHTML=\{\{\s*__html:\s*linkifyText\(msg\.message_text\)/g;
+  /className="([^"]*)"\s*\n(?:\s*\/\/[^\n]*\n)?\s*dangerouslySetInnerHTML=\{\{\s*__html:\s*linkifyText\(msg\.message_text\)/g;
 
 function messageBodyClasses(file: string): string[] {
   const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');

@@ -133,7 +133,9 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
               className="input min-w-0 flex-1 text-xs"
             />
             <button
-              onClick={() => handleCopy(campaign.deep_link!, botKey)}
+              onClick={() => {
+                if (campaign.deep_link) handleCopy(campaign.deep_link, botKey);
+              }}
               className={`btn-primary shrink-0 px-3 py-2.5 ${
                 copiedLink === botKey ? 'bg-success-500 hover:bg-success-500' : ''
               }`}
@@ -158,7 +160,9 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
               className="input min-w-0 flex-1 text-xs"
             />
             <button
-              onClick={() => handleCopy(campaign.web_link!, webKey)}
+              onClick={() => {
+                if (campaign.web_link) handleCopy(campaign.web_link, webKey);
+              }}
               className={`btn-primary shrink-0 px-3 py-2.5 ${
                 copiedLink === webKey ? 'bg-success-500 hover:bg-success-500' : ''
               }`}

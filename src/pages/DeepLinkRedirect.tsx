@@ -41,7 +41,6 @@ const isValidDeepLink = (url: string): boolean => {
   if (!url) return false;
   const lowerUrl = url.toLowerCase().trim();
   // Block dangerous schemes
-  // eslint-disable-next-line no-script-url -- listing dangerous schemes to block them
   const dangerousSchemes = ['javascript:', 'data:', 'vbscript:', 'file:'];
   if (dangerousSchemes.some((scheme) => lowerUrl.startsWith(scheme))) {
     return false;

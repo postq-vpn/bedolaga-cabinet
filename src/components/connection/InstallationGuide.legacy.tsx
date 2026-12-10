@@ -72,7 +72,7 @@ export default function InstallationGuide({
     (text: LocalizedText | undefined): string => {
       if (!text) return '';
       const lang = i18n.language || 'en';
-      return text[lang] || text['en'] || text['ru'] || Object.values(text)[0] || '';
+      return text[lang] || text.en || text.ru || Object.values(text)[0] || '';
     },
     [i18n.language],
   );
@@ -104,7 +104,7 @@ export default function InstallationGuide({
     if (!appConfig.platforms) return [];
     const available = platformOrder.filter((key) => {
       const data = appConfig.platforms[key] as RemnawavePlatformData | undefined;
-      return data && data.apps && data.apps.length > 0;
+      return data?.apps && data.apps.length > 0;
     });
     if (detectedPlatform && available.includes(detectedPlatform)) {
       return [detectedPlatform, ...available.filter((p) => p !== detectedPlatform)];
@@ -245,6 +245,7 @@ export default function InstallationGuide({
             {currentPlatformSvg && (
               <div
                 className="pointer-events-none absolute left-3 z-10 h-5 w-5 text-dark-400 [&>svg]:h-full [&>svg]:w-full"
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: getSvgHtml() runs DOMPurify with the SVG profile.
                 dangerouslySetInnerHTML={{ __html: currentPlatformSvg }}
               />
             )}
@@ -308,6 +309,7 @@ export default function InstallationGuide({
                 {appIconSvg && (
                   <div
                     className="ml-auto h-7 w-7 shrink-0 opacity-30 [&>svg]:h-full [&>svg]:w-full"
+                    // biome-ignore lint/security/noDangerouslySetInnerHtml: getSvgHtml() runs DOMPurify with the SVG profile.
                     dangerouslySetInnerHTML={{ __html: appIconSvg }}
                   />
                 )}

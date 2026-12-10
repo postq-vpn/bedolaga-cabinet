@@ -96,7 +96,10 @@ export function SwitchTariffSheet({
     refetch,
   } = useQuery({
     queryKey: ['tariff-switch-preview', tariffId, subscriptionId],
-    queryFn: () => subscriptionApi.previewTariffSwitch(tariffId!, subscriptionId),
+    queryFn: () => {
+      if (!tariffId) throw new Error('tariffId is required for switch preview');
+      return subscriptionApi.previewTariffSwitch(tariffId, subscriptionId);
+    },
     enabled: !!tariffId,
     retry: false,
   });

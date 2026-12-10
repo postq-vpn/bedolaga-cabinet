@@ -33,7 +33,6 @@ const ToastContext = createContext<ToastContextType | null>(null);
 
 const MAX_VISIBLE = 3;
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useToast() {
   const context = useContext(ToastContext);
   if (!context) {
@@ -91,7 +90,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const timers = timersRef.current;
     return () => {
-      timers.forEach((timer) => clearTimeout(timer));
+      timers.forEach((timer) => {
+        clearTimeout(timer);
+      });
       timers.clear();
     };
   }, []);

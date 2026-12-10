@@ -16,81 +16,149 @@ function setBalance(kopeks) {
 
 /** type → [group, label, () => payload]. Balance events also move the mock balance. */
 const PRESETS = {
-  'balance.topup': ['Баланс', 'Пополнение (модалка)', () => {
-    setBalance(db.user.balance_kopeks + 50000);
-    return { amount_kopeks: 50000, new_balance_kopeks: db.user.balance_kopeks };
-  }],
-  'balance.change': ['Баланс', 'Изменение баланса', () => {
-    setBalance(db.user.balance_kopeks + 15000);
-    return { amount_kopeks: 15000, amount_rubles: 150, description: 'Начисление от администратора' };
-  }],
-  'payment.received': ['Баланс', 'Платёж получен', () => ({ amount_kopeks: 30000, amount_rubles: 300 })],
+  'balance.topup': [
+    'Баланс',
+    'Пополнение (модалка)',
+    () => {
+      setBalance(db.user.balance_kopeks + 50000);
+      return { amount_kopeks: 50000, new_balance_kopeks: db.user.balance_kopeks };
+    },
+  ],
+  'balance.change': [
+    'Баланс',
+    'Изменение баланса',
+    () => {
+      setBalance(db.user.balance_kopeks + 15000);
+      return {
+        amount_kopeks: 15000,
+        amount_rubles: 150,
+        description: 'Начисление от администратора',
+      };
+    },
+  ],
+  'payment.received': [
+    'Баланс',
+    'Платёж получен',
+    () => ({ amount_kopeks: 30000, amount_rubles: 300 }),
+  ],
 
-  'subscription.activated': ['Подписка', 'Активирована (модалка)', () => ({
-    expires_at: inDays(30),
-    tariff_name: 'Стандарт',
-  })],
-  'subscription.renewed': ['Подписка', 'Продлена (модалка)', () => ({
-    amount_kopeks: 29900,
-    new_expires_at: inDays(42),
-  })],
+  'subscription.activated': [
+    'Подписка',
+    'Активирована (модалка)',
+    () => ({
+      expires_at: inDays(30),
+      tariff_name: 'Стандарт',
+    }),
+  ],
+  'subscription.renewed': [
+    'Подписка',
+    'Продлена (модалка)',
+    () => ({
+      amount_kopeks: 29900,
+      new_expires_at: inDays(42),
+    }),
+  ],
   'subscription.expiring': ['Подписка', 'Скоро истекает', () => ({ days_left: 3 })],
   'subscription.expired': ['Подписка', 'Истекла', () => ({})],
-  'subscription.daily_debit': ['Подписка', 'Суточное списание', () => {
-    setBalance(db.user.balance_kopeks - 1000);
-    return { amount_kopeks: 1000, amount_rubles: 10 };
-  }],
+  'subscription.daily_debit': [
+    'Подписка',
+    'Суточное списание',
+    () => {
+      setBalance(db.user.balance_kopeks - 1000);
+      return { amount_kopeks: 1000, amount_rubles: 10 };
+    },
+  ],
   'subscription.traffic_reset': ['Подписка', 'Сброс трафика', () => ({})],
-  'subscription.devices_purchased': ['Подписка', 'Куплены устройства', () => ({
-    amount_kopeks: 10000,
-    devices_added: 2,
-    new_device_limit: 5,
-  })],
-  'subscription.traffic_purchased': ['Подписка', 'Куплен трафик', () => ({
-    amount_kopeks: 15000,
-    traffic_gb_added: 50,
-    new_traffic_limit_gb: 150,
-  })],
+  'subscription.devices_purchased': [
+    'Подписка',
+    'Куплены устройства',
+    () => ({
+      amount_kopeks: 10000,
+      devices_added: 2,
+      new_device_limit: 5,
+    }),
+  ],
+  'subscription.traffic_purchased': [
+    'Подписка',
+    'Куплен трафик',
+    () => ({
+      amount_kopeks: 15000,
+      traffic_gb_added: 50,
+      new_traffic_limit_gb: 150,
+    }),
+  ],
 
-  'autopay.success': ['Автоплатёж', 'Успешно', () => ({ amount_kopeks: 29900, amount_rubles: 299 })],
+  'autopay.success': [
+    'Автоплатёж',
+    'Успешно',
+    () => ({ amount_kopeks: 29900, amount_rubles: 299 }),
+  ],
   'autopay.failed': ['Автоплатёж', 'Ошибка', () => ({ reason: 'Платёжная система недоступна' })],
-  'autopay.insufficient_funds': ['Автоплатёж', 'Не хватает денег', () => ({
-    required_kopeks: 29900,
-    required_rubles: 299,
-    balance_kopeks: 4500,
-    balance_rubles: 45,
-  })],
+  'autopay.insufficient_funds': [
+    'Автоплатёж',
+    'Не хватает денег',
+    () => ({
+      required_kopeks: 29900,
+      required_rubles: 299,
+      balance_kopeks: 4500,
+      balance_rubles: 45,
+    }),
+  ],
 
-  'sbp_recurring.confirmed': ['СБП-подписка', 'Списание прошло', () => ({ amount_kopeks: 29900, amount_rubles: 299 })],
+  'sbp_recurring.confirmed': [
+    'СБП-подписка',
+    'Списание прошло',
+    () => ({ amount_kopeks: 29900, amount_rubles: 299 }),
+  ],
   'sbp_recurring.activated': ['СБП-подписка', 'Подключена', () => ({})],
   'sbp_recurring.failed': ['СБП-подписка', 'Ошибка', () => ({})],
   'sbp_recurring.past_due': ['СБП-подписка', 'Просрочена', () => ({})],
   'sbp_recurring.cancelled': ['СБП-подписка', 'Отключена', () => ({})],
 
-  'referral.bonus': ['Рефералы', 'Бонус', () => ({
-    bonus_kopeks: 5000,
-    bonus_rubles: 50,
-    referral_name: 'Иван',
-  })],
+  'referral.bonus': [
+    'Рефералы',
+    'Бонус',
+    () => ({
+      bonus_kopeks: 5000,
+      bonus_rubles: 50,
+      referral_name: 'Иван',
+    }),
+  ],
   'referral.registered': ['Рефералы', 'Новый реферал', () => ({ referral_name: 'Иван' })],
 
-  'ticket.admin_reply': ['Тикеты', 'Ответ поддержки', () => ({
-    ticket_id: db.tickets[0]?.id ?? 1,
-    title: db.tickets[0]?.title ?? 'Тикет',
-    message: 'Попробуйте обновить подписку в приложении.',
-  })],
-  'ticket.new': ['Тикеты', 'Новый тикет (админ)', () => ({
-    ticket_id: 99,
-    title: 'Не работает на iOS',
-    message: 'Новый тикет от postq_tester',
-  })],
-  'ticket.user_reply': ['Тикеты', 'Ответ пользователя (админ)', () => ({
-    ticket_id: db.tickets[0]?.id ?? 1,
-    title: db.tickets[0]?.title ?? 'Тикет',
-    message: 'Спасибо, заработало',
-  })],
+  'ticket.admin_reply': [
+    'Тикеты',
+    'Ответ поддержки',
+    () => ({
+      ticket_id: db.tickets[0]?.id ?? 1,
+      title: db.tickets[0]?.title ?? 'Тикет',
+      message: 'Попробуйте обновить подписку в приложении.',
+    }),
+  ],
+  'ticket.new': [
+    'Тикеты',
+    'Новый тикет (админ)',
+    () => ({
+      ticket_id: 99,
+      title: 'Не работает на iOS',
+      message: 'Новый тикет от postq_tester',
+    }),
+  ],
+  'ticket.user_reply': [
+    'Тикеты',
+    'Ответ пользователя (админ)',
+    () => ({
+      ticket_id: db.tickets[0]?.id ?? 1,
+      title: db.tickets[0]?.title ?? 'Тикет',
+      message: 'Спасибо, заработало',
+    }),
+  ],
 
-  'account.warning': ['Аккаунт', 'Предупреждение', () => ({ message: 'Слишком много устройств одновременно' })],
+  'account.warning': [
+    'Аккаунт',
+    'Предупреждение',
+    () => ({ message: 'Слишком много устройств одновременно' }),
+  ],
   'account.banned': ['Аккаунт', 'Блокировка', () => ({ reason: 'Нарушение правил' })],
   'account.unbanned': ['Аккаунт', 'Разблокировка', () => ({})],
 };
@@ -99,12 +167,13 @@ function page() {
   const groups = new Map();
   for (const [type, [group, label]] of Object.entries(PRESETS)) {
     if (!groups.has(group)) groups.set(group, []);
-    groups.get(group).push(
-      `<button data-type="${type}">${label}<span>${type}</span></button>`,
-    );
+    groups.get(group).push(`<button data-type="${type}">${label}<span>${type}</span></button>`);
   }
   const sections = [...groups]
-    .map(([g, buttons]) => `<section><h2>${g}</h2><div class="grid">${buttons.join('')}</div></section>`)
+    .map(
+      ([g, buttons]) =>
+        `<section><h2>${g}</h2><div class="grid">${buttons.join('')}</div></section>`,
+    )
     .join('');
   return `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8">

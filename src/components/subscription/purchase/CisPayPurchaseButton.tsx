@@ -33,13 +33,15 @@ export function CisPayPurchaseButton(props: Props) {
     props.deviceLimit,
   ]);
   const quoteMutation = useMutation({
-    mutationFn: () =>
-      subscriptionApi.quoteCisPayRecurring({
+    mutationFn: () => {
+      if (props.periodDays == null) throw new Error('periodDays is required for CisPay quote');
+      return subscriptionApi.quoteCisPayRecurring({
         tariff_id: props.tariffId,
         subscription_id: props.subscriptionId,
-        period_days: props.periodDays!,
+        period_days: props.periodDays,
         device_limit: props.deviceLimit,
-      }),
+      });
+    },
     onSuccess: (data) => {
       setQuote({ key, data });
       setStatus(null);

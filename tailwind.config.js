@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 
 // Helper function to create color with opacity support using CSS variables
-const withOpacity = (variableName, fallback) => {
+const withOpacity = (variableName) => {
   return ({ opacityValue }) => {
     if (opacityValue !== undefined) {
       return `rgba(var(${variableName}), ${opacityValue})`;

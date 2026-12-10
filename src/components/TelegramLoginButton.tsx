@@ -276,6 +276,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
     loginWithTelegramWidget,
     navigate,
     handleScriptFailed,
+    t,
   ]);
 
   // Deep link auth: request token and start polling with recursive setTimeout

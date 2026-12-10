@@ -198,6 +198,7 @@ export default function AdminLandingEditor() {
   });
 
   const tariffPeriodsData = tariffDetailQueries.map((q) => q.data);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tariffPeriodsData is a new array each render; recompute only when loaded ids/selection change
   const tariffPeriodsMap = useMemo(() => {
     const map: Record<number, PeriodPrice[]> = {};
     tariffPeriodsData.forEach((data) => {
@@ -206,7 +207,6 @@ export default function AdminLandingEditor() {
       }
     });
     return map;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(tariffPeriodsData.map((d) => d?.id)), selectedTariffIds]);
 
   // Fetch landing for editing
@@ -224,6 +224,7 @@ export default function AdminLandingEditor() {
   const formPopulated = useRef(false);
 
   // Reset formPopulated when navigating to a different landing
+  // biome-ignore lint/correctness/useExhaustiveDependencies: id is an intentional trigger dependency
   useEffect(() => {
     formPopulated.current = false;
   }, [id]);

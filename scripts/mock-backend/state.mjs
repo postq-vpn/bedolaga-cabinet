@@ -276,4 +276,15 @@ if (SCENARIO === 'trial') {
   db.user.balance_kopeks = 10000;
   db.user.balance_rubles = 100;
 }
+// MOCK_SCENARIO=expired — the paid subscription ended yesterday; devices (some
+// on an outdated app) stay attached, 100 ₽ left on the balance.
+if (SCENARIO === 'expired') {
+  for (const sub of db.subscriptions) {
+    sub.end_date = inDays(-1);
+    sub.status = 'expired';
+    sub.autopay_enabled = false;
+  }
+  db.user.balance_kopeks = 10000;
+  db.user.balance_rubles = 100;
+}
 db.trialUsed = SCENARIO !== 'trial';

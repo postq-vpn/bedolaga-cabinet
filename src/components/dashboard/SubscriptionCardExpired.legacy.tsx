@@ -283,68 +283,65 @@ export default function SubscriptionCardExpired({
         ) : (
           <>
             {/* Quick Renew or Top Up button (hidden for expired trials) */}
-            {!subscription.is_trial && (
-              <>
-                {!isInstantRenew ? (
-                  <Link
-                    to={
-                      requiresTariff
-                        ? tariffSelectionPath(subscription.id)
-                        : `/subscriptions/${subscription.id}/renew`
-                    }
-                    onClick={() => haptic.buttonPressHeavy()}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300"
-                    style={{
-                      background: accent.gradient,
-                      boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
-                    }}
-                  >
+            {!subscription.is_trial &&
+              (!isInstantRenew ? (
+                <Link
+                  to={
+                    requiresTariff
+                      ? tariffSelectionPath(subscription.id)
+                      : `/subscriptions/${subscription.id}/renew`
+                  }
+                  onClick={() => haptic.buttonPressHeavy()}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300"
+                  style={{
+                    background: accent.gradient,
+                    boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+                  }}
+                >
+                  <SubscriptionIcon className="h-4 w-4" />
+                  {requiresTariff
+                    ? t('subscription.cta.moveToTariff')
+                    : t('dashboard.expired.quickRenew')}
+                </Link>
+              ) : hasBalance ? (
+                <button
+                  type="button"
+                  onClick={handleQuickRenew}
+                  disabled={isRenewing}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300 disabled:opacity-50"
+                  style={{
+                    background: accent.gradient,
+                    boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+                  }}
+                >
+                  {isRenewing ? (
+                    <span
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                      aria-hidden="true"
+                    />
+                  ) : (
                     <SubscriptionIcon className="h-4 w-4" />
-                    {requiresTariff
-                      ? t('subscription.cta.moveToTariff')
+                  )}
+                  {isRenewing
+                    ? t('common.loading')
+                    : isDisabledDaily
+                      ? t('dashboard.suspended.resume')
                       : t('dashboard.expired.quickRenew')}
-                  </Link>
-                ) : hasBalance ? (
-                  <button
-                    type="button"
-                    onClick={handleQuickRenew}
-                    disabled={isRenewing}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300 disabled:opacity-50"
-                    style={{
-                      background: accent.gradient,
-                      boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
-                    }}
-                  >
-                    {isRenewing ? (
-                      <span
-                        className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <SubscriptionIcon className="h-4 w-4" />
-                    )}
-                    {isRenewing
-                      ? t('common.loading')
-                      : isDisabledDaily
-                        ? t('dashboard.suspended.resume')
-                        : t('dashboard.expired.quickRenew')}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleTopUp}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300"
-                    style={{
-                      background: accent.gradient,
-                      boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
-                    }}
-                  >
-                    <PlusIcon className="h-4 w-4" />
-                    {t('dashboard.expired.topUp')}
-                  </button>
-                )}
-              </>
-            )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleTopUp}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-[14px] py-3.5 text-[15px] font-semibold tracking-tight text-white transition-all duration-300"
+                  style={{
+                    background: accent.gradient,
+                    boxShadow: `0 4px 20px rgba(${accent.r},${accent.g},${accent.b},0.2)`,
+                  }}
+                >
+                  <PlusIcon className="h-4 w-4" />
+                  {t('dashboard.expired.topUp')}
+                </button>
+              ))}
 
             {/* Tariffs (go to purchase page) — full-width for trials */}
             {!requiresTariff && (

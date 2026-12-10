@@ -343,6 +343,11 @@ export default function Dashboard() {
     return () => setSoftTopUp(false);
   }, [softTopUp, setSoftTopUp]);
 
+  const accessBlocked =
+    !isMultiTariff &&
+    !!subscription &&
+    (subscription.is_expired || subscription.status === 'disabled' || subscription.is_limited);
+
   let subscriptionBlock: React.ReactNode = null;
   if (isMultiTariff) {
     // Multi-tariff: the subscriptions list (max 3) — only when there are any;
@@ -463,7 +468,9 @@ export default function Dashboard() {
         <div className="flex min-w-0 flex-1 flex-col gap-6 lg:gap-8">
           {firstScreenReady ? (
             <>
-              <OutdatedClientBanner devices={staleClientDevices} />
+              {/* Подписка не работает — VPN не заработает и на свежем приложении,
+                  так что про обновление не пишем, пока доступ не вернётся. */}
+              {!accessBlocked && <OutdatedClientBanner devices={staleClientDevices} />}
               {subscriptionBlock}
               {noSubscriptionBlock}
               {giftEnabled && <GiftBanner />}

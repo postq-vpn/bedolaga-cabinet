@@ -70,7 +70,8 @@ it.each(['create', 'reply'])('preserves mixed image and video types on %s', asyn
     fireEvent.click(await screen.findByRole('button', { name: /Media check/ }));
     await screen.findByPlaceholderText('postq.support.replyPlaceholder');
   }
-  const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
+  const input = container.querySelector<HTMLInputElement>('input[type=file]');
+  if (!input) throw new Error('File input not found');
   const video = new File(['video'], 'clip.mp4', { type: 'video/mp4' });
   const photo = new File(['photo'], 'image.png', { type: 'image/png' });
   fireEvent.change(input, { target: { files: [video, photo] } });
@@ -79,7 +80,9 @@ it.each(['create', 'reply'])('preserves mixed image and video types on %s', asyn
   await waitFor(() =>
     expect(container.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(false),
   );
-  fireEvent.submit(container.querySelector('form')!);
+  const form = container.querySelector('form');
+  if (!form) throw new Error('Form not found');
+  fireEvent.submit(form);
   const payload = {
     media_type: 'video',
     media_file_id: 'masked_clip.mp4',

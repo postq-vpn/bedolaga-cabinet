@@ -89,9 +89,8 @@ export default function TopUpAmount() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const returnTo = searchParams.get('returnTo');
-  const initialAmountRubles = searchParams.get('amount')
-    ? parseFloat(searchParams.get('amount')!)
-    : undefined;
+  const amountParam = searchParams.get('amount');
+  const initialAmountRubles = amountParam ? parseFloat(amountParam) : undefined;
 
   // Fetch payment methods with a real query (dedupes with the method-selection page and
   // Balance via the shared ['payment-methods'] key). A non-reactive getQueryData read used
@@ -184,7 +183,7 @@ export default function TopUpAmount() {
     if (!optionExists) {
       setSelectedOption(getPreferredOptionId(method.options));
     }
-  }, [method?.id, method?.options, selectedOption]);
+  }, [method?.options, selectedOption]);
 
   const starsPaymentMutation = useMutation({
     mutationFn: (amountKopeks: number) => balanceApi.createStarsInvoice(amountKopeks),
@@ -363,7 +362,7 @@ export default function TopUpAmount() {
       return;
     }
     const amountCurrency = parseFloat(amount);
-    if (isNaN(amountCurrency) || amountCurrency <= 0) {
+    if (Number.isNaN(amountCurrency) || amountCurrency <= 0) {
       setError(t('balance.errors.enterAmount'));
       return;
     }

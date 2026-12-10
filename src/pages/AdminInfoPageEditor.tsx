@@ -414,9 +414,10 @@ function FaqBuilder({ items, onChange, locale, localeLabel }: FaqBuilderProps) {
   const [itemKeys, setItemKeys] = useState<number[]>(() => items.map(() => keyCounter.current++));
 
   // Regenerate all keys on locale switch (items are semantically different)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: must run only on locale switch, not on every items change
   useEffect(() => {
     setItemKeys(items.map(() => keyCounter.current++));
-  }, [locale]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   // Sync key count when items added/removed within the same locale
   useEffect(() => {
@@ -627,6 +628,7 @@ export default function AdminInfoPageEditor() {
   const handleMediaUploadRef = useRef<(file: File) => void>(() => {});
 
   // TipTap editor
+  // biome-ignore lint/correctness/useExhaustiveDependencies: extensions are created once; recreating them on t change would reinitialise the editor
   const extensions = useMemo(
     () => [
       StarterKit.configure({
@@ -651,7 +653,6 @@ export default function AdminInfoPageEditor() {
       HighlightExtension,
       VideoExtension,
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
@@ -845,20 +846,20 @@ export default function AdminInfoPageEditor() {
   }, [pageData]);
 
   // Set editor content once when editor is ready
+  // activeLocale intentionally omitted — initial content is locked at editor
+  // mount; subsequent locale changes are routed through switchLocale().
+  // biome-ignore lint/correctness/useExhaustiveDependencies: activeLocale intentionally omitted, initial content only
   useEffect(() => {
     if (!pageData || !editor || editorPopulated.current) return;
-    const initialContent = pageData.content[activeLocale] ?? pageData.content['ru'] ?? '';
+    const initialContent = pageData.content[activeLocale] ?? pageData.content.ru ?? '';
     editor.commands.setContent(initialContent);
     editorPopulated.current = true;
-    // activeLocale intentionally omitted — initial content is locked at editor
-    // mount; subsequent locale changes are routed through switchLocale().
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageData, editor]);
 
   // Auto-generate slug from Russian title
   useEffect(() => {
-    if (!slugManuallyEdited && titles['ru']) {
-      setSlug(generateSlug(titles['ru']));
+    if (!slugManuallyEdited && titles.ru) {
+      setSlug(generateSlug(titles.ru));
     }
   }, [titles, slugManuallyEdited]);
 

@@ -145,7 +145,7 @@
           var raw = localStorage.getItem('cabinet-theme-colors-hint');
           if (!raw) return;
           var hint = JSON.parse(raw);
-          var vars = hint && hint.vars;
+          var vars = hint?.vars;
           if (!vars || typeof vars !== 'object') return;
           var NAME = /^--color-[a-z0-9-]+$/;
           var VALUE = /^(#[0-9a-f]{6}|\d{1,3}, \d{1,3}, \d{1,3})$/i;
@@ -202,7 +202,7 @@
 
         if (typeof fetch !== 'function') return;
         var base = API.replace(/\/+$/, '');
-        fetch(base + '/cabinet/branding', { credentials: 'omit' })
+        fetch(`${base}/cabinet/branding`, { credentials: 'omit' })
           .then(function (response) {
             return response.ok ? response.json() : null;
           })
@@ -244,7 +244,7 @@
           l.as = 'font';
           l.type = 'font/woff2';
           l.crossOrigin = 'anonymous';
-          l.href = '/fonts/gteestiprodisplay_' + w + '.woff2';
+          l.href = `/fonts/gteestiprodisplay_${w}.woff2`;
           document.head.appendChild(l);
         });
         var dark = document.documentElement.classList.contains('dark');
@@ -257,7 +257,7 @@
           'justify-content:center;opacity:0;transition:opacity .25s ease-out;' +
           'background:' + (dark ? '#1a1a1c' : '#f8f8f8');
         var box = document.createElement('div');
-        box.style.cssText = 'width:' + (innerWidth >= 640 ? 150 : 120) + 'px;aspect-ratio:789/835';
+        box.style.cssText = `width:${innerWidth >= 640 ? 150 : 120}px;aspect-ratio:789/835`;
         el.appendChild(box);
         document.body.appendChild(el);
         setTimeout(function () {

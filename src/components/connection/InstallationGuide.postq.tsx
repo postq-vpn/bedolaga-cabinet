@@ -65,7 +65,7 @@ export default function InstallationGuide({
     (text: LocalizedText | undefined): string => {
       if (!text) return '';
       const lang = i18n.language || 'en';
-      return text[lang] || text['en'] || text['ru'] || Object.values(text)[0] || '';
+      return text[lang] || text.en || text.ru || Object.values(text)[0] || '';
     },
     [i18n.language],
   );
@@ -97,7 +97,7 @@ export default function InstallationGuide({
     if (!appConfig.platforms) return [];
     const available = platformOrder.filter((key) => {
       const data = appConfig.platforms[key] as RemnawavePlatformData | undefined;
-      return data && data.apps && data.apps.length > 0;
+      return data?.apps && data.apps.length > 0;
     });
     if (detectedPlatform && available.includes(detectedPlatform)) {
       return [detectedPlatform, ...available.filter((p) => p !== detectedPlatform)];

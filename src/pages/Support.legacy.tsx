@@ -86,7 +86,9 @@ export default function Support() {
   useEffect(() => {
     const urls = blobUrlsRef;
     return () => {
-      urls.current.forEach((u) => URL.revokeObjectURL(u));
+      urls.current.forEach((u) => {
+        URL.revokeObjectURL(u);
+      });
     };
   }, []);
 
@@ -120,7 +122,10 @@ export default function Support() {
 
   const { data: ticketDetail, isLoading: detailLoading } = useQuery({
     queryKey: ['ticket', selectedTicket?.id],
-    queryFn: () => ticketsApi.getTicket(selectedTicket!.id),
+    queryFn: () => {
+      if (!selectedTicket) throw new Error('No ticket selected');
+      return ticketsApi.getTicket(selectedTicket.id);
+    },
     enabled: !!selectedTicket,
   });
 
@@ -209,7 +214,8 @@ export default function Support() {
               media_items: ready.map((a) => ({ type: a.mediaType, file_id: a.fileId })),
             }
           : undefined;
-      await ticketsApi.addMessage(selectedTicket!.id, replyMessage, media);
+      if (!selectedTicket) throw new Error('No ticket selected');
+      await ticketsApi.addMessage(selectedTicket.id, replyMessage, media);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ticket', selectedTicket?.id] });
@@ -517,7 +523,9 @@ export default function Support() {
                     className="hidden"
                     onChange={(e) => {
                       const files = Array.from(e.target.files || []);
-                      files.forEach((file) => handleFileSelect(file, setCreateAttachments));
+                      files.forEach((file) => {
+                        handleFileSelect(file, setCreateAttachments);
+                      });
                       e.target.value = '';
                     }}
                   />
@@ -622,6 +630,7 @@ export default function Support() {
                       {msg.message_text && (
                         <div
                           className="whitespace-pre-wrap break-words text-dark-200 [&_a]:text-accent-400 [&_a]:underline"
+                          // biome-ignore lint/security/noDangerouslySetInnerHtml: linkifyText() runs DOMPurify (only <a>, <br>).
                           dangerouslySetInnerHTML={{ __html: linkifyText(msg.message_text) }}
                         />
                       )}
@@ -672,7 +681,9 @@ export default function Support() {
                         className="hidden"
                         onChange={(e) => {
                           const files = Array.from(e.target.files || []);
-                          files.forEach((file) => handleFileSelect(file, setReplyAttachments));
+                          files.forEach((file) => {
+                            handleFileSelect(file, setReplyAttachments);
+                          });
                           e.target.value = '';
                         }}
                       />

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { authApi } from '@/api/auth';
 import { usePlatform } from '@/platform';
 import { useIsTelegram } from '@/platform/hooks/usePlatform';
+import { useDestructiveConfirm } from '@/platform/hooks/useNativeDialog';
 import { saveLinkOAuthState } from '@/utils/oauth';
 import OAuthProviderIcon from '@/components/OAuthProviderIcon';
 import { TelegramLinkButton } from './TelegramLinkButton';
@@ -29,6 +30,8 @@ export function LoginMethods({ telegramUsername }: { telegramUsername: string | 
   const [linking, setLinking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [telegramError, setTelegramError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const confirmDestructive = useDestructiveConfirm();
 
   const { data: linked } = useQuery({
     queryKey: ['linked-providers'],
@@ -44,6 +47,37 @@ export function LoginMethods({ telegramUsername }: { telegramUsername: string | 
     linked?.providers.some((p) => p.provider === name && p.linked) ?? false;
   const telegramLinked = isLinked('telegram');
   const providers = Array.isArray(available?.providers) ? available.providers : [];
+  // Последний способ входа не отвязываем — иначе в аккаунт будет не войти
+  // (сервер тоже откажет). Считаем все: Telegram, почту и OAuth.
+  const linkedCount = linked?.providers.filter((p) => p.linked).length ?? 0;
+  const canUnlink = linkedCount > 1;
+
+  const unlink = async (provider: string, displayName: string) => {
+    if (linking) return;
+    const forgetsEmail = linked?.providers.find((p) => p.provider === provider)?.forgets_email;
+    const message = [
+      t('profile.accounts.unlinkConfirm'),
+      forgetsEmail ? t('profile.accounts.unlinkForgetsEmail', { email: forgetsEmail }) : null,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    const confirmed = await confirmDestructive(
+      message,
+      t('profile.accounts.unlink'),
+      `${t('profile.accounts.unlink')} ${displayName}?`,
+    );
+    if (!confirmed) return;
+    setLinking(provider);
+    setError(null);
+    try {
+      await authApi.unlinkProvider(provider);
+      await queryClient.invalidateQueries({ queryKey: ['linked-providers'] });
+    } catch {
+      setError(t('profile.accounts.unlinkError'));
+    } finally {
+      setLinking(null);
+    }
+  };
 
   const link = async (provider: string) => {
     if (linking) return;
@@ -107,12 +141,15 @@ export function LoginMethods({ telegramUsername }: { telegramUsername: string | 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
               {providers.map((p) => {
                 const done = isLinked(p.name);
+                // Привязанный — нажатие отвязывает (с подтверждением); если он
+                // последний способ входа, плитка просто показывает «Привязан».
+                const unlinkable = done && canUnlink;
                 return (
                   <button
                     key={p.name}
                     type="button"
-                    disabled={done || linking !== null}
-                    onClick={() => void link(p.name)}
+                    disabled={(done && !unlinkable) || linking !== null}
+                    onClick={() => void (done ? unlink(p.name, p.display_name) : link(p.name))}
                     className="flex items-center gap-3 rounded-[var(--rd-radius-sm)] bg-[var(--rd-field)] p-4 text-left transition-colors enabled:hover:bg-[var(--rd-chip-hover)] disabled:cursor-default"
                   >
                     <span className="flex w-8 shrink-0 justify-center">
@@ -124,14 +161,20 @@ export function LoginMethods({ telegramUsername }: { telegramUsername: string | 
                       </span>
                       <span
                         className={
-                          done ? 'text-[var(--rd-success-text)]' : 'text-[var(--rd-action)]'
+                          unlinkable
+                            ? 'text-[var(--rd-caption)]'
+                            : done
+                              ? 'text-[var(--rd-success-text)]'
+                              : 'text-[var(--rd-action)]'
                         }
                       >
                         {linking === p.name
                           ? t('common.loading')
-                          : done
-                            ? t('postq.profile.linked')
-                            : t('postq.profile.link')}
+                          : unlinkable
+                            ? t('profile.accounts.unlink')
+                            : done
+                              ? t('postq.profile.linked')
+                              : t('postq.profile.link')}
                       </span>
                     </span>
                   </button>

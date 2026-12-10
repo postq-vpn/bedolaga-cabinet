@@ -6,7 +6,6 @@ import { copyToClipboard } from '@/utils/clipboard';
 import { collapseDoubledCryptPrefix, hasTemplates, resolveTemplate } from '@/utils/templateEngine';
 import { blockButtonClass } from './buttonStyles';
 
-// eslint-disable-next-line no-script-url
 const dangerousSchemes = ['javascript:', 'data:', 'vbscript:', 'file:'];
 
 function isValidDeepLink(url: string | undefined): boolean {
@@ -73,6 +72,7 @@ export function BlockButtons({
         const btnIcon = btnSvg ? (
           <div
             className="h-4 w-4 [&>svg]:h-full [&>svg]:w-full"
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: getSvgHtml() runs DOMPurify with the SVG profile.
             dangerouslySetInnerHTML={{ __html: btnSvg }}
           />
         ) : null;

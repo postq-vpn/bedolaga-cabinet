@@ -71,9 +71,7 @@ const tickets = [
     is_reply_blocked: false,
     user: users[1],
     messages: [
-      m('Списали два раза по 199 ₽, вот чек из банка', false, inDays(-1), [
-        photo('shot-tall-4'),
-      ]),
+      m('Списали два раза по 199 ₽, вот чек из банка', false, inDays(-1), [photo('shot-tall-4')]),
       m('Проверяем платёж, вернёмся с ответом в течение часа.', true, inDays(-0.9)),
       m('Есть новости?', false, inDays(-0.6)),
     ],
@@ -94,7 +92,14 @@ const tickets = [
         'Установите Happ из Google Play на телевизоре, затем на странице «Подключение» выберите Android TV и отсканируйте QR-код телефоном.',
         true,
         inDays(-1.8),
-        [{ type: 'document', file_id: 'doc-guide', caption: 'Инструкция_AndroidTV.pdf', token: 'mock' }],
+        [
+          {
+            type: 'document',
+            file_id: 'doc-guide',
+            caption: 'Инструкция_AndroidTV.pdf',
+            token: 'mock',
+          },
+        ],
       ),
     ],
   },
@@ -195,12 +200,15 @@ export const adminTicketRoutes = [
       return msg;
     },
   ],
-  ['POST /cabinet/admin/tickets/notifications/ticket/:id/read', () => ({ success: true, marked_count: 0 })],
-  ['POST /cabinet/tickets/notifications/ticket/:id/read', () => ({ success: true, marked_count: 0 })],
   [
-    'GET /cabinet/tickets/notifications',
-    () => ({ items: [], unread_count: 0 }),
+    'POST /cabinet/admin/tickets/notifications/ticket/:id/read',
+    () => ({ success: true, marked_count: 0 }),
   ],
+  [
+    'POST /cabinet/tickets/notifications/ticket/:id/read',
+    () => ({ success: true, marked_count: 0 }),
+  ],
+  ['GET /cabinet/tickets/notifications', () => ({ items: [], unread_count: 0 })],
 
   // ─── Media ───────────────────────────────────────────────────────────────
   ['POST /cabinet/media/upload', () => ({ file_id: `up-${nextUpload++}`, success: true })],

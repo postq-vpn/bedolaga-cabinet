@@ -176,7 +176,9 @@ export function CisPayRecurringPanel({
           <button
             type="button"
             className="btn-primary whitespace-normal"
-            onClick={() => openPaymentUrl(info.redirect_url!, platform, openLink)}
+            onClick={() => {
+              if (info.redirect_url) openPaymentUrl(info.redirect_url, platform, openLink);
+            }}
           >
             {t('subscription.cispayRecurring.continue')}
           </button>

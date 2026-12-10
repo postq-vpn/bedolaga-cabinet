@@ -73,6 +73,7 @@ export default function AdminPayments() {
   }, [searchInput]);
 
   // Reset page on filter changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filters are intentional trigger dependencies
   useEffect(() => {
     setPage(1);
   }, [statusFilter, periodFilter, methodFilter, dateFrom, dateTo]);

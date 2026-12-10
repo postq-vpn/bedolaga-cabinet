@@ -76,12 +76,16 @@ function renderPage() {
 /** Поле «Цена» на вкладке периодов — то, что рядом с полем «Дней». */
 function priceInput(): HTMLInputElement {
   const label = screen.getAllByText(resolveRu('admin.tariffs.priceLabel') as string)[0];
-  return label.parentElement!.querySelector('input') as HTMLInputElement;
+  const input = label.parentElement?.querySelector<HTMLInputElement>('input');
+  if (!input) throw new Error('Price input not found');
+  return input;
 }
 
 function daysInput(): HTMLInputElement {
   const label = screen.getByText(resolveRu('admin.tariffs.daysLabel') as string);
-  return label.parentElement!.querySelector('input') as HTMLInputElement;
+  const input = label.parentElement?.querySelector<HTMLInputElement>('input');
+  if (!input) throw new Error('Days input not found');
+  return input;
 }
 
 async function openPeriodsTab() {

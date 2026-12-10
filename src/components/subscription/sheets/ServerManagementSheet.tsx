@@ -55,14 +55,12 @@ export function ServerManagementSheet({
   });
 
   // Seed selected = currently connected once the data loads.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: parent setter; narrow deps avoid re-seeding every time the user toggles a server
   useEffect(() => {
     if (countriesData && open) {
       const connected = countriesData.countries.filter((c) => c.is_connected).map((c) => c.uuid);
       onSelectedServersChange(connected);
     }
-    // Intentionally narrow — the setter is stable and we don't want to
-    // re-seed every time the user toggles a server.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [countriesData, open]);
 
   const updateMutation = useMutation({

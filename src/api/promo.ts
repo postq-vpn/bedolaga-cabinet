@@ -9,9 +9,8 @@ export interface PromoOffer {
   is_active: boolean;
   is_claimed: boolean;
   claimed_at: string | null;
-  // Dynamic extra data from backend
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  extra_data: Record<string, any> | null;
+  // Dynamic extra data from backend; test_access offers carry the squads.
+  extra_data: { test_squad_uuids?: string[]; [key: string]: unknown } | null;
 }
 
 export interface ActiveDiscount {

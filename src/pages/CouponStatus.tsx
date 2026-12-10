@@ -47,7 +47,10 @@ export default function CouponStatus() {
     error,
   } = useQuery({
     queryKey: ['coupon-status', token],
-    queryFn: () => couponsApi.getCouponStatus(token!),
+    queryFn: () => {
+      if (!token) throw new Error('Missing coupon token');
+      return couponsApi.getCouponStatus(token);
+    },
     enabled: !!token,
     // 404 is the expected answer for an invalid/consumed/expired token — the
     // common case for a shared link — so retrying only wastes a request against
@@ -56,7 +59,10 @@ export default function CouponStatus() {
   });
 
   const redeemMutation = useMutation({
-    mutationFn: () => couponsApi.redeemCoupon(token!),
+    mutationFn: () => {
+      if (!token) throw new Error('Missing coupon token');
+      return couponsApi.redeemCoupon(token);
+    },
     onSuccess: (result) => {
       setRedeemError(null);
       setRedeemed(result);

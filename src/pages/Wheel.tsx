@@ -139,13 +139,13 @@ export default function Wheel() {
       if (signal.aborted) return null;
 
       // Get current history to find the latest spin ID
-      let historyBefore;
+      let lastSpinIdBefore = 0;
       try {
-        historyBefore = await wheelApi.getHistory(1, 1);
+        const historyBefore = await wheelApi.getHistory(1, 1);
+        lastSpinIdBefore = historyBefore.items[0]?.id ?? 0;
       } catch {
-        historyBefore = { items: [], total: 0 };
+        // No history — every spin found later counts as new.
       }
-      const lastSpinIdBefore = historyBefore.items.length > 0 ? historyBefore.items[0].id : 0;
 
       for (let attempt = 0; attempt < maxAttempts; attempt++) {
         if (signal.aborted) return null;

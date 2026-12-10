@@ -690,7 +690,10 @@ export default function PurchaseSuccess() {
     refetch,
   } = useQuery({
     queryKey: ['purchase-status', token],
-    queryFn: () => landingApi.getPurchaseStatus(token!),
+    queryFn: () => {
+      if (!token) throw new Error('Missing purchase token');
+      return landingApi.getPurchaseStatus(token);
+    },
     enabled: !!token && !pollTimedOut,
     refetchInterval: (query) => {
       const data = query.state.data;
@@ -773,11 +776,10 @@ export default function PurchaseSuccess() {
   const isGiftPendingActivation = isPendingActivation && purchaseStatus?.is_gift && !isActivateHint;
 
   // Email self-purchase delivered → show cabinet credentials
-  const isEmailSelfPurchase =
-    isSuccess &&
-    purchaseStatus.contact_type === 'email' &&
-    !purchaseStatus.is_gift &&
-    purchaseStatus.cabinet_email;
+  const emailSelfPurchaseCabinetEmail =
+    isSuccess && purchaseStatus.contact_type === 'email' && !purchaseStatus.is_gift
+      ? purchaseStatus.cabinet_email
+      : null;
 
   return (
     // py-10 — карточка выше экрана не липнет к его краям (как у подарка и купона).
@@ -800,9 +802,9 @@ export default function PurchaseSuccess() {
             recipientContactValue={purchaseStatus.recipient_contact_value}
             contactType={purchaseStatus.contact_type}
           />
-        ) : isEmailSelfPurchase ? (
+        ) : purchaseStatus && emailSelfPurchaseCabinetEmail ? (
           <CabinetCredentialsState
-            cabinetEmail={purchaseStatus.cabinet_email!}
+            cabinetEmail={emailSelfPurchaseCabinetEmail}
             cabinetPassword={purchaseStatus.cabinet_password}
             autoLoginToken={purchaseStatus.auto_login_token}
             tariffName={purchaseStatus.tariff_name}

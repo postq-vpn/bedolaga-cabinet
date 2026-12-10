@@ -1,15 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { initDataUser } from '@telegram-apps/sdk-react';
-import { authApi } from '../api/auth';
-import type { User } from '../types';
 
-// Аватар для шапки. Два источника по очереди: photo_url из initData Mini App
-// (мгновенно, без запроса) и фото профиля, которое бот берёт у Telegram сам
-// (работает и при входе с сайта, и когда initData без фото). Если картинка не
-// загрузилась — переходим к следующему кандидату, а не к серому кругу навсегда.
-
-const AVATAR_STALE_MS = 60 * 60 * 1000;
+// Аватар — фото профиля Telegram из initData Mini App (photo_url). Других
+// источников нет: если Telegram фото не прислал, вход с сайта или картинка не
+// загрузилась — рисуется заглушка.
 
 function readInitDataPhoto(): string | null {
   try {
@@ -20,34 +14,30 @@ function readInitDataPhoto(): string | null {
   }
 }
 
+/**
+ * Вызывается при старте, до первой отрисовки: photo_url известен сразу, так что
+ * картинка качается, пока грузятся словари и профиль, и к появлению шапки уже
+ * лежит в кэше браузера.
+ */
+export function preloadTelegramAvatar() {
+  const url = readInitDataPhoto();
+  if (!url) return;
+  const img = new Image();
+  img.referrerPolicy = 'no-referrer';
+  img.fetchPriority = 'high';
+  img.src = url;
+}
+
 export interface UserAvatar {
   /** Что показывать сейчас; null — рисовать заглушку. */
   src: string | null;
-  /** Повесить на <img onError>: следующая попытка или заглушка. */
+  /** Повесить на <img onError>: картинка не загрузилась — заглушка. */
   onError: () => void;
 }
 
-export function useUserAvatar(user: User | null): UserAvatar {
-  const initDataPhoto = useMemo(readInitDataPhoto, []);
-  const [failed, setFailed] = useState<readonly string[]>([]);
-
-  const { data } = useQuery({
-    queryKey: ['my-avatar', user?.id ?? null],
-    queryFn: authApi.getMyAvatar,
-    enabled: Boolean(user?.telegram_id),
-    staleTime: AVATAR_STALE_MS,
-    retry: false,
-  });
-
-  const candidates = useMemo(
-    () => [initDataPhoto, data?.photo_url ?? null].filter((url): url is string => Boolean(url)),
-    [initDataPhoto, data?.photo_url],
-  );
-  const src = candidates.find((url) => !failed.includes(url)) ?? null;
-
-  const onError = useCallback(() => {
-    if (src) setFailed((prev) => (prev.includes(src) ? prev : [...prev, src]));
-  }, [src]);
-
-  return { src, onError };
+export function useUserAvatar(): UserAvatar {
+  const photo = useMemo(readInitDataPhoto, []);
+  const [failed, setFailed] = useState(false);
+  const onError = useCallback(() => setFailed(true), []);
+  return { src: failed ? null : photo, onError };
 }

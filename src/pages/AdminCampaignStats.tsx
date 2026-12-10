@@ -44,7 +44,12 @@ export default function AdminCampaignStats() {
   const { t, i18n } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const numericId = id ? Number(id) : null;
-  const isValidId = numericId !== null && !isNaN(numericId);
+  const isValidId = numericId !== null && !Number.isNaN(numericId);
+  // Queries below are enabled only when isValidId, so this never throws in practice
+  const requireId = (): number => {
+    if (numericId === null) throw new Error('Campaign id is required');
+    return numericId;
+  };
   const navigate = useNavigate();
   const location = useLocation();
   const haptic = useHaptic();
@@ -69,7 +74,7 @@ export default function AdminCampaignStats() {
     error,
   } = useQuery({
     queryKey: ['campaign-stats', id],
-    queryFn: () => campaignsApi.getCampaignStats(numericId!),
+    queryFn: () => campaignsApi.getCampaignStats(requireId()),
     enabled: isValidId,
     staleTime: PARTNER_STATS.STATS_STALE_TIME,
   });
@@ -77,14 +82,14 @@ export default function AdminCampaignStats() {
   // Fetch registrations when users section is open
   const { data: registrationsData, isLoading: usersLoading } = useQuery({
     queryKey: ['campaign-registrations', id],
-    queryFn: () => campaignsApi.getCampaignRegistrations(numericId!, 1, 50),
+    queryFn: () => campaignsApi.getCampaignRegistrations(requireId(), 1, 50),
     enabled: isValidId && showUsers,
   });
 
   // Fetch chart data
   const { data: chartData, isLoading: chartLoading } = useQuery<AdminCampaignChartData>({
     queryKey: ['campaign-chart-data', id],
-    queryFn: () => campaignsApi.getChartData(numericId!),
+    queryFn: () => campaignsApi.getChartData(requireId()),
     enabled: isValidId,
     staleTime: PARTNER_STATS.STATS_STALE_TIME,
   });
@@ -209,7 +214,7 @@ export default function AdminCampaignStats() {
                     <span className="truncate text-sm text-dark-300">{stats.deep_link}</span>
                   </div>
                   <button
-                    onClick={() => handleCopy(stats.deep_link!, 'bot')}
+                    onClick={() => handleCopy(stats.deep_link ?? '', 'bot')}
                     className="flex shrink-0 items-center gap-1 rounded-lg bg-dark-700 px-3 py-2 text-dark-300 transition-colors hover:bg-dark-600"
                   >
                     <CopyIcon />
@@ -233,7 +238,7 @@ export default function AdminCampaignStats() {
                     <span className="truncate text-sm text-dark-300">{stats.web_link}</span>
                   </div>
                   <button
-                    onClick={() => handleCopy(stats.web_link!, 'web')}
+                    onClick={() => handleCopy(stats.web_link ?? '', 'web')}
                     className="flex shrink-0 items-center gap-1 rounded-lg bg-dark-700 px-3 py-2 text-dark-300 transition-colors hover:bg-dark-600"
                   >
                     <CopyIcon />

@@ -159,7 +159,11 @@ function DocumentBody({ kind }: { kind: 'rules' | 'privacy' | 'offer' }) {
   if (isError || !data?.content) return <Empty text={t('info.documentUnavailable')} />;
   return (
     <div className="flex flex-col gap-4">
-      <div className="rd-prose" dangerouslySetInnerHTML={{ __html: formatContent(data.content) }} />
+      <div
+        className="rd-prose"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: formatContent() runs DOMPurify (sanitizeHtml).
+        dangerouslySetInnerHTML={{ __html: formatContent(data.content) }}
+      />
       {data.updated_at && (
         <p className="rd-p-sm text-[var(--rd-caption)]">
           {t('info.updatedAt')}: {new Date(data.updated_at).toLocaleDateString(uiLocale())}
@@ -215,7 +219,13 @@ function PageBody({ slug }: { slug: string }) {
   }
   const html = sanitizeRichHtml(raw);
   if (!html) return <Empty text={t('info.noContent')} />;
-  return <div className="rd-prose" dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <div
+      className="rd-prose"
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitizeRichHtml() runs DOMPurify.
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
 
 function FaqList({ items }: { items: Array<{ key: string; q: string; html: string }> }) {
@@ -246,7 +256,11 @@ function FaqList({ items }: { items: Array<{ key: string; q: string; html: strin
               />
             </button>
             {isOpen && (
-              <div className="rd-prose pb-4" dangerouslySetInnerHTML={{ __html: it.html }} />
+              <div
+                className="rd-prose pb-4"
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: items are built with formatContent()/sanitizeRichHtml(), both DOMPurify.
+                dangerouslySetInnerHTML={{ __html: it.html }}
+              />
             )}
           </div>
         );

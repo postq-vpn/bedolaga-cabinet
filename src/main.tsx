@@ -34,6 +34,7 @@ import { readThemeColorsHint } from './utils/themeColorsHint';
 import { UI } from './config/constants';
 import { scheduleBootPreloaderHide } from './components/postq/bootPreloader';
 import './styles/globals.css';
+import { preloadTelegramAvatar } from './hooks/useUserAvatar';
 
 // Harden the global encoders against lone UTF-16 surrogates (truncated emoji in
 // backend names/remarks) BEFORE anything renders or fetches — otherwise such a
@@ -50,9 +51,9 @@ installEncodingSurrogateGuard();
 // (noPrototypeBuiltins) переписывает прямой вызов на Object.hasOwn(), то есть на
 // вызов самого полифила — бесконечная рекурсия и падение tsc на target ниже es2022.
 const objectHasOwnProperty = Object.prototype.hasOwnProperty;
-if (typeof (Object as { hasOwn?: unknown }).hasOwn !== 'function') {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (Object as any).hasOwn = (obj: object, prop: PropertyKey): boolean =>
+const ObjectWithHasOwn = Object as { hasOwn?: (obj: object, prop: PropertyKey) => boolean };
+if (typeof ObjectWithHasOwn.hasOwn !== 'function') {
+  ObjectWithHasOwn.hasOwn = (obj: object, prop: PropertyKey): boolean =>
     objectHasOwnProperty.call(obj, prop);
 }
 
@@ -126,6 +127,9 @@ void useAuthStore.getState().initialize();
 // the /login page first.
 void checkBackendOnStartup();
 
+// Фото из Telegram начинает качаться сейчас, а не когда появится шапка.
+preloadTelegramAvatar();
+
 if ('requestIdleCallback' in window) {
   requestIdleCallback(() => initLogoPreload());
 } else {
@@ -163,7 +167,11 @@ const themeColorsReady: Promise<void> = readThemeColorsHint()
 // i18nReady не реджектится и сам снимается по таймауту, так что не приехавший
 // чанк даёт непереведённый текст, а не белый экран.
 void Promise.all([i18nReady, themeColorsReady]).then(() => {
-  ReactDOM.createRoot(document.getElementById('root')!).render(
+  const rootEl = document.getElementById('root');
+  if (!rootEl) {
+    throw new Error('Root element #root not found');
+  }
+  ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <ErrorBoundary level="app">
         <QueryClientProvider client={queryClient}>

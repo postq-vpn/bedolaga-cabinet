@@ -8,7 +8,7 @@ import { AxiosError } from 'axios';
 import type { Subscription } from '../../types';
 import { SubscriptionMenu } from '@/components/postq/dashboard/SubscriptionMenu';
 import { Notice, ProgressTrack, StatTile } from '@/components/postq/ui';
-import { formatTrafficOf, formatTrafficWhole as formatTraffic } from '../../utils/formatTraffic';
+import { formatTrafficOf } from '../../utils/formatTraffic';
 import { subscriptionApi } from '../../api/subscription';
 import { useCurrency } from '../../hooks/useCurrency';
 import { useHapticFeedback } from '../../platform/hooks/useHaptic';
@@ -142,7 +142,6 @@ export default function SubscriptionCardExpired({
       });
 
   const deviceLimit = subscription.device_limit;
-  const isUnlimitedTraffic = subscription.traffic_limit_gb === 0;
 
   const primary = isLimited ? (
     <Link
@@ -190,101 +189,99 @@ export default function SubscriptionCardExpired({
     </button>
   );
 
+  // Статус доступа — отдельным блоком над карточкой: это первое, что надо
+  // увидеть, а не строка внутри неё.
+  const accessNotice = isLimited ? (
+    <Notice
+      tone="warning"
+      title={t('postq.dashboard.accessPaused')}
+      text={t('postq.dashboard.limitedText')}
+    />
+  ) : subscription.is_trial ? (
+    <Notice
+      tone="warning"
+      title={t('postq.dashboard.accessPaused')}
+      text={t('postq.dashboard.buyHint')}
+    />
+  ) : (
+    <Notice
+      tone="error"
+      title={t('postq.dashboard.accessPaused')}
+      text={
+        hasBalance || !isInstantRenew
+          ? t('postq.dashboard.renewHint')
+          : `${t('dashboard.expired.balance')}: ${formatAmount(balanceRubles)}\u00A0${currencySymbol}. ${t('postq.dashboard.renewHint')}`
+      }
+    />
+  );
+
   return (
-    <section className={`rd-card rd-card--lg flex flex-col gap-8 ${className ?? ''}`}>
-      <div className="flex flex-col gap-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="rd-h5 text-[var(--rd-heading)]">{title}</h2>
-            <p className="rd-p-md text-[var(--rd-caption)]">{subtitle}</p>
+    <>
+      {accessNotice}
+      <section className={`rd-card rd-card--lg flex flex-col gap-8 ${className ?? ''}`}>
+        <div className="flex flex-col gap-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-col gap-1">
+              <h2 className="rd-h5 text-[var(--rd-heading)]">{title}</h2>
+              <p className="rd-p-md text-[var(--rd-caption)]">{subtitle}</p>
+            </div>
+            <SubscriptionMenu subscription={subscription} />
           </div>
-          <SubscriptionMenu subscription={subscription} />
+
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-6">
+            <StatTile
+              label={t('postq.dashboard.devices')}
+              value={
+                deviceLimit > 0
+                  ? t('postq.dashboard.devicesOf', { used: connectedDevices, limit: deviceLimit })
+                  : connectedDevices
+              }
+              footer={
+                // No bar at zero: an empty track reads as noise.
+                deviceLimit > 0 && connectedDevices > 0 ? (
+                  <ProgressTrack
+                    muted
+                    percent={(connectedDevices / deviceLimit) * 100}
+                    label={t('postq.dashboard.devices')}
+                  />
+                ) : null
+              }
+            />
+            <StatTile
+              label={t('postq.dashboard.traffic')}
+              value={
+                isLimited
+                  ? t(
+                      'postq.dashboard.trafficOf',
+                      formatTrafficOf(subscription.traffic_used_gb, subscription.traffic_limit_gb),
+                    )
+                  : t('postq.dashboard.trafficUnavailable')
+              }
+            />
+          </div>
+
+          {renewError && (
+            <p role="alert" className="rd-p-md text-[var(--rd-error-text)]">
+              {renewError}
+            </p>
+          )}
         </div>
 
-        {isLimited ? (
-          <Notice
-            tone="warning"
-            title={t('postq.dashboard.accessPaused')}
-            text={t('postq.dashboard.limitedText')}
-          />
-        ) : subscription.is_trial ? (
-          <Notice
-            tone="warning"
-            title={t('postq.dashboard.accessPaused')}
-            text={t('postq.dashboard.buyHint')}
-          />
-        ) : (
-          <Notice
-            tone="error"
-            title={t('postq.dashboard.accessPaused')}
-            text={
-              hasBalance || !isInstantRenew
-                ? t('postq.dashboard.renewHint')
-                : `${t('dashboard.expired.balance')}: ${formatAmount(balanceRubles)}\u00A0${currencySymbol}. ${t('postq.dashboard.renewHint')}`
-            }
-          />
-        )}
-
-        <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-6">
-          <StatTile
-            label={t('postq.dashboard.devices')}
-            value={
-              deviceLimit > 0
-                ? t('postq.dashboard.devicesOf', { used: connectedDevices, limit: deviceLimit })
-                : connectedDevices
-            }
-            footer={
-              // No bar at zero: an empty track reads as noise.
-              deviceLimit > 0 && connectedDevices > 0 ? (
-                <ProgressTrack
-                  muted
-                  percent={(connectedDevices / deviceLimit) * 100}
-                  label={t('postq.dashboard.devices')}
-                />
-              ) : null
-            }
-          />
-          <StatTile
-            label={t('postq.dashboard.traffic')}
-            value={
-              isLimited
-                ? t(
-                    'postq.dashboard.trafficOf',
-                    formatTrafficOf(subscription.traffic_used_gb, subscription.traffic_limit_gb),
-                  )
-                : t('postq.dashboard.trafficUnavailable')
-            }
-            footer={
-              <span className="rd-p-sm text-[var(--rd-caption)]">
-                {isUnlimitedTraffic
-                  ? t('postq.dashboard.trafficAfterPayment')
-                  : t('postq.dashboard.trafficLimitAfterPayment', {
-                      limit: formatTraffic(subscription.traffic_limit_gb),
-                    })}
-              </span>
-            }
-          />
-        </div>
-
-        {renewError && (
-          <p role="alert" className="rd-p-md text-[var(--rd-error-text)]">
-            {renewError}
-          </p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        {/* No access, so nothing to connect — the tile stays as a hint of what
+        {/* На телефоне главное действие идёт первым — иначе его закрывает нижняя
+          панель; на широком экране оно остаётся справа. */}
+        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+          {primary}
+          {/* No access, so nothing to connect — the tile stays as a hint of what
             comes back after paying (Figma «Подключение недоступно»). */}
-        <button
-          type="button"
-          disabled
-          className="rd-btn-tile rd-btn-tile--muted flex-1 !opacity-100"
-        >
-          {t('postq.dashboard.connectDevice')}
-        </button>
-        {primary}
-      </div>
-    </section>
+          <button
+            type="button"
+            disabled
+            className="rd-btn-tile rd-btn-tile--muted flex-1 !opacity-100"
+          >
+            {t('postq.dashboard.connectDevice')}
+          </button>
+        </div>
+      </section>
+    </>
   );
 }

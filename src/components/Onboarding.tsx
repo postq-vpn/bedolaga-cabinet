@@ -28,7 +28,6 @@ const GAP = 16;
 const EDGE = 16;
 const MAX_WIDTH = 344;
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useOnboarding() {
   const [isCompleted, setIsCompleted] = useState(() => {
     return safeLocal.getItem(STORAGE_KEY) === 'true';

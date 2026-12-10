@@ -91,7 +91,9 @@ function computeRadialPositions(
 
   // BFS: place children at increasing radius
   while (queue.length > 0) {
-    const { userId, depth, parentAngle } = queue.shift()!;
+    const item = queue.shift();
+    if (!item) break;
+    const { userId, depth, parentAngle } = item;
     const children = childrenOf.get(userId) ?? [];
     const childCount = children.length;
     if (childCount === 0) continue;
@@ -527,6 +529,7 @@ export function NetworkGraph({ data, className }: NetworkGraphProps) {
     sigmaRef.current.refresh();
   }, [filters]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: hoveredNodeId and highlightedNodes are intentional triggers to refresh Sigma reducers that read store state directly
   useEffect(() => {
     if (sigmaRef.current) {
       sigmaRef.current.refresh();
