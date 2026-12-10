@@ -162,14 +162,31 @@ export default function Onboarding({ steps, onComplete, onSkip }: OnboardingProp
     return () => observer.disconnect();
   }, []);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (isLast) finish(onComplete);
-    else setCurrentStep(currentStep + 1);
-  };
-  const handlePrev = () => {
-    if (currentStep > 0) setCurrentStep(currentStep - 1);
-  };
-  const handleSkip = () => finish(onSkip);
+    else setCurrentStep((prev) => prev + 1);
+  }, [isLast, finish, onComplete]);
+
+  const handlePrev = useCallback(() => {
+    setCurrentStep((prev) => (prev > 0 ? prev - 1 : prev));
+  }, []);
+
+  const handleSkip = useCallback(() => finish(onSkip), [finish, onSkip]);
+
+  // Клавиатурная навигация стрелками влево/вправо
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleNext, handlePrev]);
 
   // Trap focus inside the tooltip while the tour runs; Esc skips it.
   // lockScroll stays off so scrollIntoView can bring each target into view.
@@ -280,24 +297,24 @@ export default function Onboarding({ steps, onComplete, onSkip }: OnboardingProp
         <span
           aria-hidden
           className={cn(
-            'absolute size-4 rotate-45 rounded-[3px] bg-[var(--rd-surface)]',
-            side === 'bottom' ? '-top-1.5' : '-bottom-1.5',
+            'absolute size-4 rotate-45 rounded-[4px] bg-[var(--rd-surface)]',
+            side === 'bottom' ? '-top-2' : '-bottom-2',
           )}
           style={{ left: arrowX - 8 }}
         />
 
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5" aria-hidden>
+          <div className="flex items-center gap-2" aria-hidden>
             {steps.map((s, index) => (
               <span
                 key={s.target}
                 className={cn(
-                  'h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none',
+                  'h-1 rounded-full transition-all duration-300 motion-reduce:transition-none',
                   index === currentStep
                     ? 'w-6 bg-[var(--rd-action)]'
                     : index < currentStep
-                      ? 'w-1.5 bg-[var(--rd-action)] opacity-40'
-                      : 'w-1.5 bg-[var(--rd-border)]',
+                      ? 'w-2 bg-[var(--rd-action)] opacity-40'
+                      : 'w-2 bg-[var(--rd-border)]',
                 )}
               />
             ))}
@@ -332,7 +349,7 @@ export default function Onboarding({ steps, onComplete, onSkip }: OnboardingProp
               <button
                 type="button"
                 onClick={handlePrev}
-                className="rd-btn-soft !min-h-11 !rounded-[var(--rd-radius-sm)] !px-4"
+                className="rd-btn-soft !min-h-12 !rounded-[var(--rd-radius-sm)] !px-4"
               >
                 {t('common.back', 'Back')}
               </button>
@@ -340,7 +357,7 @@ export default function Onboarding({ steps, onComplete, onSkip }: OnboardingProp
             <button
               type="button"
               onClick={handleNext}
-              className="rd-btn !min-h-11 !rounded-[var(--rd-radius-sm)] !px-5"
+              className="rd-btn !min-h-12 !rounded-[var(--rd-radius-sm)] !px-5"
             >
               {isLast ? t('onboarding.finish', 'Finish') : t('common.next', 'Next')}
             </button>

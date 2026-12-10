@@ -38,8 +38,13 @@ export default function Dashboard() {
   const refreshUser = useAuthStore((state) => state.refreshUser);
   const queryClient = useQueryClient();
   const haptic = useHaptic();
-  const { isCompleted: isOnboardingCompleted, complete: completeOnboarding } = useOnboarding();
+  const {
+    isCompleted: isOnboardingCompleted,
+    complete: completeOnboarding,
+    reset: resetOnboarding,
+  } = useOnboarding();
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [trialJustActivated, setTrialJustActivated] = useState(false);
   const blockingType = useBlockingStore((state) => state.blockingType);
   const [trialError, setTrialError] = useState<string | null>(null);
 
@@ -147,6 +152,8 @@ export default function Dashboard() {
     mutationFn: () => subscriptionApi.activateTrial(),
     onSuccess: () => {
       setTrialError(null);
+      resetOnboarding();
+      setTrialJustActivated(true);
       // Celebrate the first subscription, Telegram-style.
       fireConfetti();
       haptic.notification('success');
@@ -277,13 +284,41 @@ export default function Dashboard() {
   }, [firstScreenSettled]);
   const firstScreenReady = firstScreenSettled || settleTimedOut;
 
-  // Show onboarding for new users after data loads
+  const hasActiveSubscription = isMultiTariff
+    ? (multiSubData?.subscriptions ?? []).some((s) => s.status === 'active')
+    : Boolean(
+        subscription &&
+          !subscription.is_expired &&
+          subscription.status !== 'disabled' &&
+          !subscription.is_limited,
+      );
+  const totalConnectedDevices = isMultiTariff
+    ? deviceQueries.reduce((acc, q) => acc + (q.data?.total ?? 0), 0)
+    : (devicesData?.total ?? 0);
+
+  // Показываем онбординг только после появления активной подписки (в том числе
+  // сразу после активации триала), пока не подключено ни одного устройства —
+  // так тур не отвлекает от карточки триала и не беспокоит старых клиентов.
   useEffect(() => {
-    if (!isOnboardingCompleted && firstScreenReady && !blockingType) {
-      const timer = setTimeout(() => setShowOnboarding(true), 500);
+    if (
+      !isOnboardingCompleted &&
+      firstScreenReady &&
+      !blockingType &&
+      hasActiveSubscription &&
+      totalConnectedDevices === 0
+    ) {
+      const delay = trialJustActivated ? 800 : 500;
+      const timer = setTimeout(() => setShowOnboarding(true), delay);
       return () => clearTimeout(timer);
     }
-  }, [isOnboardingCompleted, firstScreenReady, blockingType]);
+  }, [
+    isOnboardingCompleted,
+    firstScreenReady,
+    blockingType,
+    hasActiveSubscription,
+    totalConnectedDevices,
+    trialJustActivated,
+  ]);
 
   const onboardingSteps = useMemo(() => {
     type Placement = 'top' | 'bottom' | 'left' | 'right';
@@ -307,7 +342,7 @@ export default function Dashboard() {
       },
     ];
 
-    if (subscription?.subscription_url) {
+    if (subscription?.subscription_url || (isMultiTariff && hasActiveSubscription)) {
       steps.unshift({
         target: 'connect-devices',
         title: t('onboarding.steps.connectDevices.title'),
@@ -317,7 +352,7 @@ export default function Dashboard() {
     }
 
     return steps;
-  }, [t, subscription]);
+  }, [t, subscription, isMultiTariff, hasActiveSubscription]);
 
   const handleOnboardingComplete = () => {
     completeOnboarding();
