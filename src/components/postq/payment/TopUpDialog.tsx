@@ -167,23 +167,26 @@ export function TopUpDialog({
           </div>
 
           {method?.options && method.options.length > 1 && (
-            <div className="flex gap-1 rounded-[12px] bg-[var(--rd-field)] p-1">
-              {method.options.map((o) => (
-                <button
-                  key={o.id}
-                  type="button"
-                  aria-pressed={o.id === optionId}
-                  onClick={() => setOptionId(o.id)}
-                  className={cn(
-                    'rd-p-md h-10 flex-1 rounded-[8px] transition-colors',
-                    o.id === optionId
-                      ? 'bg-[var(--rd-surface)] font-medium text-[var(--rd-heading)]'
-                      : 'text-[var(--rd-caption)] hover:text-[var(--rd-heading)]',
-                  )}
-                >
-                  {stripLeadingEmoji(o.name)}
-                </button>
-              ))}
+            <div className="flex gap-1 rounded-[16px] bg-[var(--rd-segment-track)] p-1">
+              {method.options.map((o) => {
+                const selected = o.id === optionId;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setOptionId(o.id)}
+                    className={cn(
+                      'rd-p-md h-12 min-w-0 flex-1 truncate rounded-[12px] px-4 transition-colors',
+                      selected
+                        ? 'bg-[var(--rd-segment-thumb)] font-medium text-[var(--rd-heading)] [box-shadow:var(--rd-segment-shadow)]'
+                        : 'text-[var(--rd-caption)] hover:text-[var(--rd-heading)]',
+                    )}
+                  >
+                    {stripLeadingEmoji(o.name)}
+                  </button>
+                );
+              })}
             </div>
           )}
 

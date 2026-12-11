@@ -642,7 +642,7 @@ export default function GiftSubscription() {
       </div>
 
       <div
-        className="flex max-w-[560px] rounded-[16px] bg-[var(--rd-surface)] p-1"
+        className="flex max-w-[560px] gap-1 rounded-[16px] bg-[var(--rd-surface)] p-1"
         role="tablist"
         aria-label={t('gift.pageTitle')}
       >
@@ -656,9 +656,9 @@ export default function GiftSubscription() {
             aria-controls={`tabpanel-${tab.id}`}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              'rd-p-md h-11 min-w-0 flex-1 basis-0 whitespace-nowrap rounded-[12px] px-2 transition-colors',
+              'rd-p-md h-12 min-w-0 flex-1 basis-0 whitespace-nowrap rounded-[12px] px-2 transition-colors',
               activeTab === tab.id
-                ? 'bg-[var(--rd-field)] font-medium text-[var(--rd-heading)]'
+                ? 'bg-[var(--rd-chip)] font-medium text-[var(--rd-heading)] dark:bg-[var(--rd-segment-thumb)] dark:[box-shadow:var(--rd-segment-shadow)]'
                 : 'text-[var(--rd-caption)] hover:text-[var(--rd-heading)]',
             )}
           >

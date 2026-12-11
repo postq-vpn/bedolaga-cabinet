@@ -654,7 +654,10 @@ export default function Support() {
           className={`rd-card flex flex-col gap-6 lg:w-[400px] lg:shrink-0 ${listHidden ? 'hidden' : ''}`}
         >
           <h2 className="rd-h6 text-[var(--rd-heading)]">{t('postq.support.myTickets')}</h2>
-          <div role="tablist" className="flex gap-1 rounded-[12px] bg-[var(--rd-field)] p-1">
+          <div
+            role="tablist"
+            className="flex gap-1 rounded-[16px] bg-[var(--rd-segment-track)] p-1"
+          >
             {(['all', 'open'] as const).map((f) => (
               <button
                 key={f}
@@ -662,9 +665,9 @@ export default function Support() {
                 role="tab"
                 aria-selected={ticketFilter === f}
                 onClick={() => setTicketFilter(f)}
-                className={`rd-p-md flex h-9 flex-1 items-center justify-center gap-2 rounded-[9px] transition-colors ${
+                className={`rd-p-md flex h-10 flex-1 items-center justify-center gap-2 rounded-[12px] transition-colors ${
                   ticketFilter === f
-                    ? 'bg-[var(--rd-surface)] font-medium text-[var(--rd-heading)]'
+                    ? 'bg-[var(--rd-segment-thumb)] font-medium text-[var(--rd-heading)] [box-shadow:var(--rd-segment-shadow)]'
                     : 'text-[var(--rd-caption)] hover:text-[var(--rd-heading)]'
                 }`}
               >

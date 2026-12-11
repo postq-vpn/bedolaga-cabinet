@@ -477,13 +477,13 @@ export default function TopUpAmount() {
             </p>
           </motion.div>
 
-          {/* Payment options: a plain segmented switch. */}
+          {/* Payment options: a clear segmented switch. */}
           {hasOptions && orderedOptions.length > 0 && (
             <motion.div
               variants={staggerItem}
               role="radiogroup"
               aria-label={t('postq.payment.methodOption')}
-              className="flex gap-1 rounded-[12px] bg-[var(--rd-field)] p-1"
+              className="flex gap-1 rounded-[16px] bg-[var(--rd-segment-track)] p-1"
             >
               {orderedOptions.map((opt) => {
                 const selected = selectedOption === opt.id;
@@ -494,9 +494,9 @@ export default function TopUpAmount() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setSelectedOption(opt.id)}
-                    className={`rd-p-md h-10 min-w-0 flex-1 truncate rounded-[8px] px-3 transition-colors ${
+                    className={`rd-p-md h-12 min-w-0 flex-1 truncate rounded-[12px] px-4 transition-colors ${
                       selected
-                        ? 'bg-[var(--rd-surface)] text-[var(--rd-heading)] [box-shadow:var(--rd-shadow-soft)]'
+                        ? 'bg-[var(--rd-segment-thumb)] font-medium text-[var(--rd-heading)] [box-shadow:var(--rd-segment-shadow)]'
                         : 'text-[var(--rd-caption)] hover:text-[var(--rd-heading)]'
                     }`}
                   >

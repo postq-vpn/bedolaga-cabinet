@@ -416,7 +416,7 @@ export default function AdminTickets() {
           {/* Status filter with counts — the stats and the filter in one row. */}
           <div
             role="tablist"
-            className="-mx-1 flex gap-1 overflow-x-auto rounded-[12px] bg-[var(--rd-field)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-mx-1 flex gap-1 overflow-x-auto rounded-[16px] bg-[var(--rd-segment-track)] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {filters.map((f) => (
               <button
@@ -428,9 +428,9 @@ export default function AdminTickets() {
                   setStatusFilter(f.value);
                   setPage(1);
                 }}
-                className={`rd-p-sm flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 transition-colors lg:flex-1 lg:px-2 ${
+                className={`rd-p-sm flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] px-3 transition-colors lg:flex-1 lg:px-2 ${
                   statusFilter === f.value
-                    ? 'bg-[var(--rd-surface)] font-medium text-[var(--rd-heading)]'
+                    ? 'bg-[var(--rd-segment-thumb)] font-medium text-[var(--rd-heading)] [box-shadow:var(--rd-segment-shadow)]'
                     : 'text-[var(--rd-caption)] hover:text-[var(--rd-heading)]'
                 }`}
               >

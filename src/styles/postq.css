@@ -94,6 +94,10 @@ html.postq {
   --rd-shadow: 0 4px 40px rgba(0, 0, 0, 0.05);
   --rd-shadow-soft: 0 2px 24px rgba(0, 0, 0, 0.03);
 
+  --rd-segment-track: #f4f4f4;
+  --rd-segment-thumb: #ffffff;
+  --rd-segment-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
   --rd-radius-lg: 48px;
   --rd-radius-md: 24px;
   --rd-radius-control: 20px;
@@ -107,6 +111,9 @@ html.postq.dark {
   --rd-field: #2b2a2d;
   --rd-chip: #2b2a2d;
   --rd-chip-hover: #373639;
+  --rd-segment-track: #1a1a1c;
+  --rd-segment-thumb: #373639;
+  --rd-segment-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --rd-help: #660d34;
   --rd-action-soft: #660d34;
   --rd-action-soft-hover: #7a1040;
@@ -241,11 +248,13 @@ html.postq.light .card {
   border-radius: var(--rd-radius-md);
   box-shadow: none;
 }
-html.postq .card-hover:hover,
-html.postq.light .card-hover:hover {
-  background: var(--rd-surface);
-  border-color: var(--rd-accent-border);
-  box-shadow: var(--rd-shadow-soft);
+@media (hover: hover) and (pointer: fine) {
+  html.postq .card-hover:hover,
+  html.postq.light .card-hover:hover {
+    background: var(--rd-surface);
+    border-color: var(--rd-accent-border);
+    box-shadow: var(--rd-shadow-soft);
+  }
 }
 
 html.postq .btn,
@@ -259,11 +268,6 @@ html.postq.light .btn-primary {
   box-shadow: none;
   font-weight: 500;
 }
-html.postq .btn-primary:hover:not(:disabled),
-html.postq.light .btn-primary:hover:not(:disabled) {
-  background: var(--rd-action-hover);
-  box-shadow: none;
-}
 html.postq .btn-secondary,
 html.postq.light .btn-secondary {
   background: var(--rd-action-soft);
@@ -271,11 +275,18 @@ html.postq.light .btn-secondary {
   border-color: transparent;
   font-weight: 500;
 }
-html.postq .btn-secondary:hover:not(:disabled),
-html.postq.light .btn-secondary:hover:not(:disabled) {
-  background: var(--rd-action-soft-hover);
-  color: var(--rd-on-soft);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  html.postq .btn-primary:hover:not(:disabled),
+  html.postq.light .btn-primary:hover:not(:disabled) {
+    background: var(--rd-action-hover);
+    box-shadow: none;
+  }
+  html.postq .btn-secondary:hover:not(:disabled),
+  html.postq.light .btn-secondary:hover:not(:disabled) {
+    background: var(--rd-action-soft-hover);
+    color: var(--rd-on-soft);
+    border-color: transparent;
+  }
 }
 
 html.postq .input,
@@ -393,9 +404,6 @@ html.postq.light .label {
   line-height: 20px;
   font-weight: 500;
 }
-.rd-btn:hover:not(:disabled) {
-  background: var(--rd-action-hover);
-}
 /* Secondary (pink-tinted) — "Подарить". */
 .rd-btn-soft {
   padding: 16px 32px;
@@ -405,9 +413,6 @@ html.postq.light .label {
   font-size: 16px;
   line-height: 20px;
   font-weight: 500;
-}
-.rd-btn-soft:hover:not(:disabled) {
-  background: var(--rd-action-soft-hover);
 }
 /* Large soft tile button — "Подключить устройство", "Продлить подписку". */
 .rd-btn-tile {
@@ -421,20 +426,31 @@ html.postq.light .label {
   white-space: normal;
   text-align: center;
 }
-.rd-btn-tile:hover:not(:disabled) {
-  background: var(--rd-action-soft-hover);
-}
 .rd-btn-tile.rd-btn-tile--primary {
   background: var(--rd-action);
   color: var(--rd-on-action);
 }
-.rd-btn-tile.rd-btn-tile--primary:hover:not(:disabled) {
-  background: var(--rd-action-hover);
-}
-.rd-btn-tile.rd-btn-tile--muted,
-.rd-btn-tile.rd-btn-tile--muted:hover {
+.rd-btn-tile.rd-btn-tile--muted {
   background: var(--rd-chip);
   color: var(--rd-placeholder);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rd-btn:hover:not(:disabled) {
+    background: var(--rd-action-hover);
+  }
+  .rd-btn-soft:hover:not(:disabled) {
+    background: var(--rd-action-soft-hover);
+  }
+  .rd-btn-tile:hover:not(:disabled) {
+    background: var(--rd-action-soft-hover);
+  }
+  .rd-btn-tile.rd-btn-tile--primary:hover:not(:disabled) {
+    background: var(--rd-action-hover);
+  }
+  .rd-btn-tile.rd-btn-tile--muted:hover {
+    background: var(--rd-chip);
+    color: var(--rd-placeholder);
+  }
 }
 
 .rd-btn:focus-visible,
@@ -493,9 +509,6 @@ html.postq.light .label {
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
-.rd-icon-btn:hover {
-  background: var(--rd-chip-hover);
-}
 
 /* Frosted nav pill (cabinet header). */
 .rd-pill {
@@ -512,25 +525,30 @@ html.postq.light .label {
   font-weight: 500;
   transition: color 0.15s ease;
 }
-.rd-pill:hover {
-  color: var(--rd-heading);
-}
 
 .rd-link {
   color: var(--rd-caption);
   text-decoration: none;
   transition: color 0.15s ease;
 }
-.rd-link:hover {
-  color: var(--rd-heading);
-}
 .rd-link-action {
   color: var(--rd-action);
   text-decoration: none;
   transition: color 0.15s ease;
 }
-.rd-link-action:hover {
-  color: var(--rd-action-hover);
+@media (hover: hover) and (pointer: fine) {
+  .rd-icon-btn:hover {
+    background: var(--rd-chip-hover);
+  }
+  .rd-pill:hover {
+    color: var(--rd-heading);
+  }
+  .rd-link:hover {
+    color: var(--rd-heading);
+  }
+  .rd-link-action:hover {
+    color: var(--rd-action-hover);
+  }
 }
 
 /* Rich text from the backend (documents, FAQ answers, admin pages). */
@@ -720,8 +738,10 @@ html.postq {
 .rd-btn-tile.rd-btn-tile--soft {
   background: var(--rd-action-soft);
 }
-.rd-btn-tile.rd-btn-tile--soft:hover:not(:disabled) {
-  background: var(--rd-action-soft-hover);
+@media (hover: hover) and (pointer: fine) {
+  .rd-btn-tile.rd-btn-tile--soft:hover:not(:disabled) {
+    background: var(--rd-action-soft-hover);
+  }
 }
 
 .rd-h2 {

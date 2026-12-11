@@ -517,7 +517,7 @@ export default function Login() {
                     <div
                       role="tablist"
                       aria-label={t('auth.loginWithEmail')}
-                      className="flex rounded-[16px] bg-[var(--rd-field)] p-1"
+                      className="flex gap-1 rounded-[16px] bg-[var(--rd-segment-track)] p-1"
                     >
                       {(['login', 'register'] as const).map((mode) => (
                         <button
@@ -527,9 +527,9 @@ export default function Login() {
                           aria-selected={authMode === mode}
                           onClick={() => switchAuthMode(mode)}
                           className={cn(
-                            'rd-p-md h-11 flex-1 rounded-[12px] transition-colors',
+                            'rd-p-md h-12 flex-1 rounded-[12px] transition-colors',
                             authMode === mode
-                              ? 'bg-[var(--rd-surface)] font-medium text-[var(--rd-action)]'
+                              ? 'bg-[var(--rd-segment-thumb)] font-medium text-[var(--rd-heading)] [box-shadow:var(--rd-segment-shadow)]'
                               : 'text-[var(--rd-caption)] hover:text-[var(--rd-heading)]',
                           )}
                         >
