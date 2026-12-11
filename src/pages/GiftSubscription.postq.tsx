@@ -636,10 +636,7 @@ export default function GiftSubscription() {
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="rd-h3 text-[var(--rd-heading)]">{t('gift.pageTitle')}</h1>
-        <p className="rd-p-lg text-[var(--rd-caption)]">{t('postq.gift.subtitle')}</p>
-      </div>
+      <h1 className="rd-h3 text-[var(--rd-heading)]">{t('gift.pageTitle')}</h1>
 
       <div
         className="flex max-w-[560px] gap-1 rounded-[16px] bg-[var(--rd-surface)] p-1"

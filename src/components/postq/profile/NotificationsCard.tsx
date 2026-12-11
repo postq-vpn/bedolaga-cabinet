@@ -95,7 +95,7 @@ function Row({
 }
 
 /** «Уведомления» with a local draft saved by one button, as in the frame. */
-export function NotificationsCard() {
+export function NotificationsCard({ hideTitle = false }: { hideTitle?: boolean }) {
   const { t } = useTranslation();
   // Paid traffic is unlimited: the warning only means something on a limited
   // (trial) subscription, so it's offered only then.
@@ -125,7 +125,9 @@ export function NotificationsCard() {
 
   return (
     <section className="rd-card rd-card--lg flex flex-col gap-3">
-      <h2 className="rd-h6 text-[var(--rd-heading)]">{t('postq.profile.notifications')}</h2>
+      {!hideTitle && (
+        <h2 className="rd-h6 text-[var(--rd-heading)]">{t('postq.profile.notifications')}</h2>
+      )}
       {isLoading || !draft ? (
         <p className="rd-p-md py-5 text-[var(--rd-caption)]">
           {isLoading ? t('common.loading') : t('profile.notifications.unavailable')}

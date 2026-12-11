@@ -25,6 +25,7 @@ import { safeLocal } from '../utils/safeStorage';
 import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { BalanceCard } from '../components/postq/dashboard/BalanceCard';
 import { GiftBanner } from '../components/postq/dashboard/GiftBanner';
+import { NewsBanner } from '../components/postq/dashboard/NewsBanner';
 import { OutdatedClientBanner } from '../components/postq/dashboard/OutdatedClientBanner';
 import { outdatedDevices } from '../utils/clientApp';
 import { ReferralCard } from '../components/postq/dashboard/ReferralCard';
@@ -510,6 +511,7 @@ export default function Dashboard() {
               {noSubscriptionBlock}
               {giftEnabled && <GiftBanner />}
               {referralEnabled && referralInfo && <ReferralCard info={referralInfo} />}
+              <NewsBanner />
             </>
           ) : (
             <SkeletonGroup className="rd-card rd-card--lg flex flex-col gap-6">

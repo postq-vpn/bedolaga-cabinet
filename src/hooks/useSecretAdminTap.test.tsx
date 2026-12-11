@@ -11,12 +11,12 @@ vi.mock('react-router', async (orig) => ({
   useNavigate: () => navigate,
 }));
 
-function tapper(isAdmin: boolean) {
+function tapper(isAdmin: boolean, target?: string) {
   useAuthStore.setState({ isAdmin });
-  return renderHook(() => useSecretAdminTap(), { wrapper: MemoryRouter }).result;
+  return renderHook(() => useSecretAdminTap(target), { wrapper: MemoryRouter }).result;
 }
 
-describe('скрытый вход в админку по аватарке', () => {
+describe('скрытый вход в админку по пяти нажатиям', () => {
   afterEach(() => {
     navigate.mockReset();
     vi.useRealTimers();
@@ -24,10 +24,26 @@ describe('скрытый вход в админку по аватарке', () =
 
   it('админ попадает в админку после пяти нажатий подряд', () => {
     const tap = tapper(true);
-    for (let i = 0; i < ADMIN_TAPS - 1; i++) act(() => tap.current());
+    for (let i = 0; i < ADMIN_TAPS - 1; i++) {
+      let triggered = false;
+      act(() => {
+        triggered = tap.current();
+      });
+      expect(triggered).toBe(false);
+    }
     expect(navigate).not.toHaveBeenCalled();
-    act(() => tap.current());
+    let triggered = false;
+    act(() => {
+      triggered = tap.current();
+    });
+    expect(triggered).toBe(true);
     expect(navigate).toHaveBeenCalledWith('/admin');
+  });
+
+  it('открывает переданный маршрут (например /admin/tickets по поддержке)', () => {
+    const tap = tapper(true, '/admin/tickets');
+    for (let i = 0; i < ADMIN_TAPS; i++) act(() => void tap.current());
+    expect(navigate).toHaveBeenCalledWith('/admin/tickets');
   });
 
   it('обычному пользователю нажатия ничего не дают', () => {

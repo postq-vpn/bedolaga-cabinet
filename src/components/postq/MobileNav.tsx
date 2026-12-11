@@ -7,6 +7,7 @@ import { balanceApi } from '@/api/balance';
 import { API } from '@/config/constants';
 import { useCurrency } from '@/hooks/useCurrency';
 import { useCompactOnScroll } from '@/hooks/useCompactOnScroll';
+import { useSecretAdminTap } from '@/hooks/useSecretAdminTap';
 import { HIDDEN_UNDER_KEYBOARD, useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
 import { cn } from '@/lib/utils';
 import { usePlatform } from '@/platform';
@@ -224,6 +225,7 @@ export function MobileTabBar({ hidden }: { hidden?: boolean }) {
   const { haptic } = usePlatform();
   const isKeyboardOpen = useVirtualKeyboard();
   const unread = useUnreadTickets();
+  const onSupportTap = useSecretAdminTap('/admin/tickets');
   const compact = useCompactOnScroll(!(isKeyboardOpen || hidden));
 
   // Навигация идёт в startTransition: адрес меняется, только когда новый экран
@@ -294,8 +296,12 @@ export function MobileTabBar({ hidden }: { hidden?: boolean }) {
             data-onboarding={tab.to === '/support' ? 'support' : undefined}
             aria-current={active ? 'page' : undefined}
             aria-label={tab.badge ? `${tab.label}: ${tab.badge}` : tab.label}
-            onClick={() => {
+            onClick={(e) => {
               haptic.impact('light');
+              if (tab.to === '/support' && onSupportTap()) {
+                e.preventDefault();
+                return;
+              }
               if (!active) setTap({ to: tab.to, from: location.pathname });
             }}
             // Место таба от центра панели, в ширинах таба: по нему он съезжает

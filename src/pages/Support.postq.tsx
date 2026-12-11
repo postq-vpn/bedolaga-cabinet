@@ -761,16 +761,20 @@ export default function Support() {
               : undefined
           }
         >
-          {listHidden && showCreateForm && !capabilities.hasBackButton && (
-            // The cabinet's one «Назад» (the header is hidden here); in Telegram
-            // the native button does it, via the same handler.
-            <div className="flex shrink-0">
-              <BackButton variant="mobile" />
-            </div>
-          )}
           {showCreateForm ? (
             <div className="flex flex-col gap-6">
-              <h2 className="rd-h5 text-[var(--rd-heading)]">{t('support.createTicket')}</h2>
+              <div className="flex items-center gap-3">
+                {listHidden && !capabilities.hasBackButton && <BackButton variant="mobile" />}
+                <h2
+                  className={
+                    listHidden
+                      ? 'text-[20px] font-bold leading-6 text-[var(--rd-heading)]'
+                      : 'rd-h5 text-[var(--rd-heading)]'
+                  }
+                >
+                  {t('support.createTicket')}
+                </h2>
+              </div>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -783,7 +787,7 @@ export default function Support() {
                   }
                   createMutation.mutate();
                 }}
-                className="space-y-4"
+                className="flex flex-col gap-4"
               >
                 <div>
                   <label htmlFor="support-subject" className="label">
@@ -807,7 +811,7 @@ export default function Support() {
                   </label>
                   <textarea
                     id="support-message"
-                    className="input min-h-[150px] !rounded-[16px]"
+                    className="input min-h-[144px] resize-none !rounded-[16px] lg:resize-y"
                     placeholder={t('support.messagePlaceholder')}
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
@@ -818,7 +822,7 @@ export default function Support() {
                 </div>
 
                 {/* Media attachments for create */}
-                <div>
+                <div className="flex flex-col gap-2">
                   <input
                     ref={createFileInputRef}
                     type="file"
@@ -849,7 +853,7 @@ export default function Support() {
                       type="button"
                       onClick={() => createFileInputRef.current?.click()}
                       disabled={createAttachments.some((a) => a.uploading)}
-                      className="rd-p-md rd-link mt-2 flex items-center gap-2 disabled:opacity-50"
+                      className="rd-p-md rd-link flex w-fit items-center gap-2 py-1 disabled:opacity-50"
                     >
                       <RdIcon name="cabinet/paperclip" size={18} />
                       {t('support.attachMedia')}{' '}
@@ -867,10 +871,10 @@ export default function Support() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3 pt-2">
                   <button
                     type="submit"
-                    className="rd-btn"
+                    className="rd-btn w-full lg:w-auto"
                     disabled={
                       createMutation.isPending || createAttachments.some((a) => a.uploading)
                     }
@@ -879,7 +883,7 @@ export default function Support() {
                   </button>
                   <button
                     type="button"
-                    className="rd-btn-soft !py-0"
+                    className="rd-btn-soft hidden min-h-[56px] !rounded-[16px] !py-0 lg:inline-flex"
                     onClick={() => {
                       setShowCreateForm(false);
                       setFormError(null);

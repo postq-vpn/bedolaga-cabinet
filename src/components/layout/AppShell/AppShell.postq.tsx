@@ -62,8 +62,8 @@ export function AppShell({ children }: AppShellProps) {
       data-mobile-nav={showMobileNav ? 'on' : 'off'}
       style={{ '--rd-top-inset': `${topSafeArea}px` } as CSSProperties}
     >
-      {/* Background snowfall (toggled in Profile) */}
-      <Snowfall />
+      {/* Background snowfall (toggled in Profile, hidden inside mobile support chat) */}
+      {!chatFocus && <Snowfall />}
 
       {/* Global components */}
       <WebSocketNotifications />

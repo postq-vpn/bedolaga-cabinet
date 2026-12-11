@@ -91,22 +91,23 @@ export function useInfoSections(): { sections: Section[]; ready: boolean } {
   return { sections, ready: !(p1 || p2 || p3 || p4) };
 }
 
-export function InfoCard() {
+export function InfoCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const { sections } = useInfoSections();
 
   if (!sections.length) return null;
 
   return (
-    <section className="rd-card rd-card--lg flex flex-col gap-2">
-      <h2 className="rd-h6 text-[var(--rd-heading)]">{t('postq.info.title')}</h2>
+    <section className={cn('rd-card flex flex-col', compact ? '!py-2' : 'rd-card--lg gap-2')}>
+      {!compact && <h2 className="rd-h6 text-[var(--rd-heading)]">{t('postq.info.title')}</h2>}
       <div className="flex flex-col">
         {sections.map((s, i) => (
           <Link
             key={sectionId(s)}
             to={sectionPath(s)}
             className={cn(
-              'rd-p-lg flex min-h-14 items-center justify-between gap-4 py-4 text-left text-[var(--rd-heading)] transition-colors hover:text-[var(--rd-action)]',
+              'rd-p-lg flex min-h-14 items-center justify-between gap-4 py-3 text-left text-[var(--rd-heading)] transition-colors hover:text-[var(--rd-action)]',
+              !compact && 'py-4',
               i < sections.length - 1 && 'border-b border-[var(--rd-divider)]',
             )}
           >

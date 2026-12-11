@@ -1191,3 +1191,12 @@ html.postq.dark {
     display: none;
   }
 }
+
+/* ─── Mobile NewsBanner (soft side glow behind 3D logo in dark theme) ─────── */
+html.postq.dark .rd-news-banner {
+  background-image: radial-gradient(
+    56% 120% at 8% 50%,
+    rgba(255, 33, 129, 0.26) 0%,
+    rgba(255, 33, 129, 0) 100%
+  );
+}

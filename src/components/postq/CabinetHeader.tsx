@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { ticketNotificationsApi } from '@/api/ticketNotifications';
 import { useAuthStore } from '@/store/auth';
+import { useSecretAdminTap } from '@/hooks/useSecretAdminTap';
 import { RdIcon } from './RdIcon';
 import { UserAvatar } from './UserAvatar';
 import { RdImg } from './RdImg';
@@ -21,6 +22,7 @@ export function CabinetHeader() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const useful = useHoverMenu();
   const { isDark, canToggle, switchTheme } = useThemeSwitch();
+  const onSupportTap = useSecretAdminTap('/admin/tickets');
 
   // Same query (and cache key) as TicketNotificationBell, which stays mounted
   // in the mobile header and keeps it fresh over the websocket.
@@ -114,6 +116,9 @@ export function CabinetHeader() {
           to="/support"
           data-onboarding="support"
           aria-current={isActive('/support') ? 'page' : undefined}
+          onClick={(e) => {
+            if (onSupportTap()) e.preventDefault();
+          }}
           className="rd-pill rd-liquid-glass relative gap-3"
         >
           <RdIcon name="cabinet/headphones-bold" size={20} />
