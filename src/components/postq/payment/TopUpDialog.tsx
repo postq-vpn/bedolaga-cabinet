@@ -32,7 +32,8 @@ export function TopUpDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   amountKopeks: number;
-  onBeforePay?: () => void | Promise<void>;
+  /** Runs right before leaving to pay. Returning `false` aborts opening the payment URL. */
+  onBeforePay?: () => boolean | Promise<boolean> | Promise<void> | void;
   /** Subtitle when something completes after the payment (default: the subscription). */
   autoText?: string;
 }) {
@@ -82,8 +83,15 @@ export function TopUpDialog({
       if (!url || !method) return;
       // From a purchase wizard the purchase is remembered; any other top-up
       // drops a forgotten one so it can't take this money.
-      if (onBeforePay) await onBeforePay();
-      else clearPendingIntents();
+      if (onBeforePay) {
+        const shouldProceed = await onBeforePay();
+        if (shouldProceed === false) {
+          onOpenChange(false);
+          return;
+        }
+      } else {
+        clearPendingIntents();
+      }
       saveTopUpPendingInfo({
         amount_kopeks: data.amount_kopeks,
         method_id: method.id,

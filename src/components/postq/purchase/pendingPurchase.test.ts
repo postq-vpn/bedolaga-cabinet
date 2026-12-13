@@ -7,6 +7,7 @@ import {
   loadPendingPurchase,
   savePendingGift,
   savePendingPurchase,
+  shouldSuppressTopUpModal,
 } from './pendingPurchase';
 
 const purchase = (createdAt = Date.now()) => ({
@@ -46,5 +47,19 @@ describe('pending purchase intents', () => {
     savePendingGift(gift(Date.now() - PENDING_PURCHASE_TTL_MS - 1));
     expect(loadPendingGift()).toBeNull();
     expect(PENDING_PURCHASE_TTL_MS).toBeLessThanOrEqual(60 * 60 * 1000);
+  });
+
+  it('suppresses the balance top-up modal only when an intent is covered by the new balance', () => {
+    expect(shouldSuppressTopUpModal(50000)).toBe(false);
+
+    savePendingPurchase(purchase());
+    expect(shouldSuppressTopUpModal(34900)).toBe(true);
+    expect(shouldSuppressTopUpModal(40000)).toBe(true);
+    expect(shouldSuppressTopUpModal(undefined)).toBe(true);
+    expect(shouldSuppressTopUpModal(10000)).toBe(false);
+
+    savePendingGift(gift());
+    expect(shouldSuppressTopUpModal(34900)).toBe(true);
+    expect(shouldSuppressTopUpModal(10000)).toBe(false);
   });
 });

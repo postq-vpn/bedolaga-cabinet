@@ -12,6 +12,11 @@ import { useToast } from './Toast';
 import { useAuthStore } from '../store/auth';
 import { useCurrency } from '../hooks/useCurrency';
 import { useSuccessNotification } from '../store/successNotification';
+import {
+  clearPendingPurchase,
+  notifyBalanceTopUp,
+  shouldSuppressTopUpModal,
+} from './postq/purchase/pendingPurchase';
 
 export default function WebSocketNotifications() {
   const { t } = useTranslation();
@@ -33,12 +38,17 @@ export default function WebSocketNotifications() {
 
       // Balance events
       if (type === 'balance.topup') {
-        // Show prominent success modal for balance top-up
-        showSuccessModal({
-          type: 'balance_topup',
-          amountKopeks: message.amount_kopeks,
-          newBalanceKopeks: message.new_balance_kopeks,
-        });
+        // Wake pending purchase/gift polling immediately instead of waiting for the next poll tick.
+        notifyBalanceTopUp();
+        // When a pending purchase or gift is waiting for this top-up and the balance covers it,
+        // skip the standalone top-up modal (whose CTA navigates to /balance) so auto-purchase finishes cleanly.
+        if (!shouldSuppressTopUpModal(message.new_balance_kopeks)) {
+          showSuccessModal({
+            type: 'balance_topup',
+            amountKopeks: message.amount_kopeks,
+            newBalanceKopeks: message.new_balance_kopeks,
+          });
+        }
         // Refresh data
         queryClient.invalidateQueries({ queryKey: ['balance'] });
         queryClient.invalidateQueries({ queryKey: ['purchase-options'] });
@@ -75,6 +85,7 @@ export default function WebSocketNotifications() {
 
       // Subscription events
       if (type === 'subscription.activated') {
+        clearPendingPurchase();
         // Show prominent success modal for subscription activation
         showSuccessModal({
           type: 'subscription_activated',
@@ -86,6 +97,7 @@ export default function WebSocketNotifications() {
             Array.isArray(query.queryKey) && query.queryKey[0] === 'subscription',
         });
         queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+        queryClient.invalidateQueries({ queryKey: ['trial-info'] });
         queryClient.invalidateQueries({ queryKey: ['balance'] });
         queryClient.invalidateQueries({ queryKey: ['purchase-options'] });
         refreshUser();
@@ -93,6 +105,7 @@ export default function WebSocketNotifications() {
       }
 
       if (type === 'subscription.renewed') {
+        clearPendingPurchase();
         // Show prominent success modal for subscription renewal
         showSuccessModal({
           type: 'subscription_renewed',
@@ -104,6 +117,7 @@ export default function WebSocketNotifications() {
             Array.isArray(query.queryKey) && query.queryKey[0] === 'subscription',
         });
         queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+        queryClient.invalidateQueries({ queryKey: ['trial-info'] });
         queryClient.invalidateQueries({ queryKey: ['balance'] });
         queryClient.invalidateQueries({ queryKey: ['purchase-options'] });
         refreshUser();

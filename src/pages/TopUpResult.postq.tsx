@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { notifyBalanceTopUp } from '@/components/postq/purchase/pendingPurchase';
 import { usePendingPurchase } from '@/components/postq/purchase/usePendingPurchase';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -299,12 +300,14 @@ export default function TopUpResult() {
     if (resolvedPaid) {
       cleanedUpRef.current = true;
       clearTopUpPendingInfo();
+      notifyBalanceTopUp();
       queryClient.invalidateQueries({ queryKey: ['balance'] });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       queryClient.invalidateQueries({
         predicate: (query) => Array.isArray(query.queryKey) && query.queryKey[0] === 'subscription',
       });
       queryClient.invalidateQueries({ queryKey: ['subscriptions-list'] });
+      queryClient.invalidateQueries({ queryKey: ['trial-info'] });
       queryClient.invalidateQueries({ queryKey: ['purchase-options'] });
       refreshUser();
     } else if (resolvedFailed) {

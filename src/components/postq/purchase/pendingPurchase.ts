@@ -14,6 +14,10 @@ export interface PendingPurchase {
   checkoutId: string;
   totalKopeks: number;
   createdAt: number;
+  /** Backend saved a Redis cart on 402 and may fulfill it on top-up webhook. */
+  serverCartSaved?: boolean;
+  /** Active/limited non-trial subscriptions snapshot (id -> end_date) before top-up. */
+  beforePaidEndDates?: Record<string, string | null>;
 }
 
 const KEY = 'postq-pending-purchase';
@@ -26,6 +30,28 @@ const KEY = 'postq-pending-purchase';
 export const PENDING_PURCHASE_TTL_MS = 30 * 60 * 1000;
 
 export const PENDING_PURCHASE_EVENT = 'postq-pending-purchase';
+export const BALANCE_TOPUP_EVENT = 'postq-balance-topup';
+
+export function notifyBalanceTopUp() {
+  window.dispatchEvent(new Event(BALANCE_TOPUP_EVENT));
+}
+
+/**
+ * Suppresses the standalone "Balance topped up" modal (whose button routes to
+ * `/balance`) when an active pending purchase or gift is waiting for this top-up
+ * and the new balance covers it.
+ */
+export function shouldSuppressTopUpModal(newBalanceKopeks?: number): boolean {
+  const pending = loadPendingPurchase();
+  if (pending && (newBalanceKopeks === undefined || newBalanceKopeks >= pending.totalKopeks)) {
+    return true;
+  }
+  const gift = loadPendingGift();
+  if (gift && (newBalanceKopeks === undefined || newBalanceKopeks >= gift.totalKopeks)) {
+    return true;
+  }
+  return false;
+}
 
 export function savePendingPurchase(p: PendingPurchase) {
   // One intent at a time: the money is for what was chosen last.

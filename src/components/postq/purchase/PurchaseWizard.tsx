@@ -11,13 +11,13 @@ import { openPaymentUrl } from '@/utils/openPaymentUrl';
 import { getErrorMessage } from '@/utils/subscriptionHelpers';
 import { pickBestValue } from '@/utils/bestValue';
 import { cn } from '@/lib/utils';
-import type { Tariff, TariffPeriod } from '@/types';
+import type { SubscriptionsListResponse, Tariff, TariffPeriod } from '@/types';
 import { RdIcon } from '../RdIcon';
 import { DevicesDialog } from '../dashboard/DevicesDialog';
 import { TopUpDialog } from '../payment/TopUpDialog';
 import { promoCodeFromSource, usePromoDiscount } from '@/hooks/usePromoDiscount';
 import { PromoCodeField } from '../PromoCodeField';
-import { savePendingPurchase } from './pendingPurchase';
+import { clearPendingPurchase, savePendingPurchase } from './pendingPurchase';
 import { checkoutPrice } from './promoPrice';
 import { useBackHandler } from '../backOverride';
 import {
@@ -177,17 +177,137 @@ export function PurchaseWizard({
   const canEditInDialog =
     !renewing?.subscription?.is_expired && renewing?.subscription?.status !== 'disabled';
   const [devicesOpen, setDevicesOpen] = useState(false);
-  // Leaving to pay: remember the purchase so it's issued when the money lands.
-  const rememberPurchase = () =>
+  // Leaving to pay: save the purchase both on the server (Redis cart on 402,
+  // auto-fulfilled on top-up webhook even if the user closes the Mini App or
+  // switches browser) and locally in localStorage (usePendingPurchase fallback),
+  // sharing the same idempotent checkoutId.
+  const rememberPurchase = async () => {
+    const signature = JSON.stringify([tariff.id, days, subscriptionId, deviceCount]);
+    const checkoutId = checkoutIdFor(signature);
+
+    let activeQuote = quote;
+    if (
+      selection?.selectable &&
+      (!activeQuote || Date.parse(activeQuote.expires_at) <= Date.now())
+    ) {
+      const refreshed = await quoteQuery.refetch();
+      if (refreshed.data) activeQuote = refreshed.data;
+    }
+
+    let beforePaidEndDates: Record<string, string | null> | undefined;
+    try {
+      const cachedList = queryClient.getQueryData<SubscriptionsListResponse>([
+        'subscriptions-list',
+      ]);
+      const list =
+        cachedList ??
+        (typeof subscriptionApi.getSubscriptions === 'function'
+          ? await subscriptionApi.getSubscriptions()
+          : undefined);
+      if (list?.subscriptions) {
+        beforePaidEndDates = {};
+        for (const s of list.subscriptions) {
+          if (!s.is_trial && (s.status === 'active' || s.status === 'limited')) {
+            beforePaidEndDates[String(s.id)] = s.end_date ?? null;
+          }
+        }
+      } else if (renewing?.subscription) {
+        beforePaidEndDates = {};
+        if (
+          !renewing.subscription.is_trial &&
+          (renewing.subscription.status === 'active' || renewing.subscription.status === 'limited')
+        ) {
+          beforePaidEndDates[String(renewing.subscription.id)] =
+            renewing.subscription.end_date ?? null;
+        }
+      }
+    } catch {
+      // Snapshot is best-effort; client-side polling still works without it.
+    }
+
+    const trySaveServerCart = async (
+      currentQuote: typeof activeQuote,
+    ): Promise<'purchased' | 'cart_saved' | 'fallback' | 'retry_quote'> => {
+      const devicesPayload =
+        selection?.selectable && currentQuote
+          ? { selected_device_limit: deviceCount, quote_id: currentQuote.quote_id }
+          : undefined;
+      try {
+        await subscriptionApi.purchaseTariff(
+          tariff.id,
+          days,
+          undefined,
+          subscriptionId,
+          checkoutId,
+          devicesPayload,
+        );
+        return 'purchased';
+      } catch (err) {
+        const response =
+          typeof err === 'object' && err !== null && 'response' in err
+            ? (err as { response?: { status?: number; data?: { detail?: unknown } } }).response
+            : undefined;
+        const detail =
+          typeof response?.data?.detail === 'object' && response.data.detail !== null
+            ? (response.data.detail as { code?: unknown; cart_saved?: unknown })
+            : undefined;
+        if (
+          response?.status === 402 ||
+          detail?.code === 'insufficient_funds' ||
+          detail?.code === 'insufficient_balance'
+        ) {
+          return detail?.cart_saved === true ? 'cart_saved' : 'fallback';
+        }
+        if (
+          response?.status === 409 &&
+          (detail?.code === 'quote_expired' || detail?.code === 'quote_changed')
+        ) {
+          return 'retry_quote';
+        }
+        return 'fallback';
+      }
+    };
+
+    let serverCartSaved = false;
+    if (typeof subscriptionApi.purchaseTariff === 'function') {
+      let outcome = await trySaveServerCart(activeQuote);
+      if (outcome === 'retry_quote' && selection?.selectable) {
+        const refreshed = await quoteQuery.refetch();
+        if (refreshed.data) {
+          activeQuote = refreshed.data;
+          outcome = await trySaveServerCart(activeQuote);
+        }
+      }
+      if (outcome === 'purchased') {
+        clearPendingPurchase();
+        for (const key of [
+          'subscription',
+          'purchase-options',
+          'subscriptions-list',
+          'trial-info',
+          'balance',
+        ]) {
+          queryClient.invalidateQueries({ queryKey: [key] });
+        }
+        navigate('/', { replace: true });
+        return false;
+      }
+      serverCartSaved = outcome === 'cart_saved';
+    }
+
     savePendingPurchase({
       tariffId: tariff.id,
       days,
       devices: selection?.selectable ? deviceCount : undefined,
       subscriptionId,
-      checkoutId: checkoutIdFor(JSON.stringify([tariff.id, days, subscriptionId, deviceCount])),
+      checkoutId,
       totalKopeks: total,
       createdAt: Date.now(),
+      serverCartSaved,
+      beforePaidEndDates,
     });
+    return true;
+  };
   const purchase = useMutation({
     mutationFn: async () => {
       if (quoteFailed) {
@@ -219,7 +339,13 @@ export function PurchaseWizard({
       );
     },
     onSuccess: () => {
-      for (const key of ['subscription', 'purchase-options', 'subscriptions-list', 'balance']) {
+      for (const key of [
+        'subscription',
+        'purchase-options',
+        'subscriptions-list',
+        'trial-info',
+        'balance',
+      ]) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
       navigate('/', { replace: true });
