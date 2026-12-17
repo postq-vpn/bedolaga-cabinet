@@ -7,10 +7,11 @@ import { QRCodeSVG } from 'qrcode.react';
 import { brandingApi, type TelegramWidgetConfig } from '../api/branding';
 import { authApi } from '../api/auth';
 import { useAuthStore } from '../store/auth';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { getPendingCampaignSlug } from '../utils/campaign';
 import { copyToClipboard } from '../utils/clipboard';
 import { isEndpointMissingError } from '../utils/api-error';
+import { consumeReturnUrl } from '../utils/token';
 import { useLegalConsentGate } from '../hooks/useLegalConsentGate';
 import LegalConsentGate from './LegalConsentGate';
 
@@ -24,6 +25,11 @@ const DEEPLINK_POLL_INTERVAL_MS = 2500;
 export default function TelegramLoginButton({ referralCode }: TelegramLoginButtonProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const getReturnTarget = useCallback(
+    () => consumeReturnUrl((location.state as { from?: string } | null)?.from),
+    [location.state],
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const [oidcLoading, setOidcLoading] = useState(false);
   const [oidcError, setOidcError] = useState('');
@@ -99,13 +105,13 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
       setOidcLoading(true);
       setOidcError('');
       await loginWithTelegramOIDC(idToken);
-      if (mountedRef.current) navigate('/');
+      if (mountedRef.current) navigate(getReturnTarget());
     } catch (err: unknown) {
       if (!mountedRef.current) return;
       // 428 «нужно согласие»: повторяем с тем же id_token — бэк не гасит его на 428.
       const needsConsent = consent.capture(err, async (accepted) => {
         await loginWithTelegramOIDC(idToken, accepted);
-        if (mountedRef.current) navigate('/');
+        if (mountedRef.current) navigate(getReturnTarget());
       });
       if (needsConsent) return;
       setOidcError(getLocalizedApiErrorMessage(err, t('common.error'), t));
@@ -219,13 +225,13 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
       try {
         setWidgetError('');
         await loginWithTelegramWidget(widgetData);
-        navigate('/');
+        navigate(getReturnTarget());
       } catch (err: unknown) {
         // 428 «нужно согласие»: повторяем тот же payload с галочками. Остальные
         // ошибки раньше глотались молча — стор их не показывает, показываем здесь.
         const needsConsent = consent.capture(err, async (accepted) => {
           await loginWithTelegramWidget(widgetData, accepted);
-          navigate('/');
+          navigate(getReturnTarget());
         });
         if (needsConsent) return;
         setWidgetError(getLocalizedApiErrorMessage(err, '', t));
@@ -275,6 +281,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
     widgetConfig,
     loginWithTelegramWidget,
     navigate,
+    getReturnTarget,
     handleScriptFailed,
     t,
   ]);
@@ -326,7 +333,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
           }
           if (mountedRef.current) {
             setDeepLinkPolling(false);
-            navigate('/');
+            navigate(getReturnTarget());
           }
         } catch (err: unknown) {
           if (!mountedRef.current) return;
@@ -382,7 +389,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
       // 404 = the deep-link auth routes don't exist on this bot build (< v3.33.0)
       setDeepLinkError(t(isEndpointMissingError(err) ? 'auth.botOutdated' : 'common.error'));
     }
-  }, [botUsername, loginWithDeepLink, navigate, t]);
+  }, [botUsername, loginWithDeepLink, navigate, getReturnTarget, t]);
 
   // Auto-start deep link auth when script fails OR the user opts in manually
   // (with cancellation for Strict Mode)
@@ -425,7 +432,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
             }
             if (mountedRef.current) {
               setDeepLinkPolling(false);
-              navigate('/');
+              navigate(getReturnTarget());
             }
           } catch (err: unknown) {
             if (!mountedRef.current) return;
@@ -468,7 +475,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
         pollTimeoutRef.current = null;
       }
     };
-  }, [deepLinkPolling, deepLinkToken, loginWithDeepLink, navigate, t]);
+  }, [deepLinkPolling, deepLinkToken, loginWithDeepLink, navigate, getReturnTarget, t]);
 
   if (!botUsername || botUsername === 'your_bot') {
     // 404 on the config route = the bot build predates the cabinet endpoints,

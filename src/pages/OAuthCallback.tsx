@@ -14,6 +14,7 @@ import {
 import type { ServerCompleteResponse } from '../types';
 import { useToast } from '@/components/Toast';
 import { StatusScreen } from '@/components/postq/StatusScreen';
+import { consumeReturnUrl } from '../utils/token';
 
 type CallbackMode = 'login' | 'link-browser' | 'link-server';
 
@@ -113,12 +114,12 @@ export default function OAuthCallback() {
       if (mode === 'login' && provider && state) {
         // Login flow
         if (isAuthenticated) {
-          navigate('/', { replace: true });
+          navigate(consumeReturnUrl(), { replace: true });
           return;
         }
         try {
           await loginWithOAuth(provider, code, state, deviceId);
-          navigate('/', { replace: true });
+          navigate(consumeReturnUrl(), { replace: true });
         } catch (err: unknown) {
           const detail = getErrorDetail(err);
           setError(

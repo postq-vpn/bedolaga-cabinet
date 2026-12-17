@@ -7,7 +7,7 @@ import { authApi } from '../api/auth';
 import { useAuthStore } from '../store/auth';
 import { useShallow } from 'zustand/shallow';
 import { consumeCampaignSlug, getPendingCampaignSlug } from '../utils/campaign';
-import { tokenStorage } from '../utils/token';
+import { consumeReturnUrl, tokenStorage } from '../utils/token';
 
 export default function VerifyEmail() {
   const { t } = useTranslation();
@@ -53,8 +53,8 @@ export default function VerifyEmail() {
         }
         checkAdminStatus();
         setStatus('success');
-        // Redirect to dashboard after short delay
-        redirectTimer = setTimeout(() => navigate('/', { replace: true }), 1500);
+        // Redirect to return URL (or dashboard) after short delay
+        redirectTimer = setTimeout(() => navigate(consumeReturnUrl(), { replace: true }), 1500);
       } catch (err: unknown) {
         setStatus('error');
         setError(getLocalizedApiErrorMessage(err, t('postq.authStatus.emailFailedText'), t));

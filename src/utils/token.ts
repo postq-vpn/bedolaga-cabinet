@@ -333,6 +333,22 @@ export function getAndClearReturnUrl(): string | null {
   return null;
 }
 
+function isSafeReturnPath(path: string | null | undefined): path is string {
+  if (!path?.startsWith('/') || path.startsWith('//')) return false;
+  return path !== '/login' && !path.startsWith('/login?') && !path.startsWith('/login/');
+}
+
+/**
+ * Resolves the post-login target path from router state or sessionStorage and
+ * always clears the stored return URL so it cannot leak into a future sign-in.
+ */
+export function consumeReturnUrl(stateFrom?: string | null): string {
+  const savedUrl = getAndClearReturnUrl();
+  if (isSafeReturnPath(stateFrom)) return stateFrom;
+  if (isSafeReturnPath(savedUrl)) return savedUrl;
+  return '/';
+}
+
 export function safeRedirectToLogin(): void {
   if (typeof window !== 'undefined') {
     // Guard: don't redirect if already on /login to prevent infinite reload loops

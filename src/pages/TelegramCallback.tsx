@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth';
 import { useLegalConsentGate } from '../hooks/useLegalConsentGate';
 import LegalConsentGate from '../components/LegalConsentGate';
+import { consumeReturnUrl } from '../utils/token';
 
 export default function TelegramCallback() {
   const { t } = useTranslation();
@@ -17,7 +18,7 @@ export default function TelegramCallback() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/');
+      navigate(consumeReturnUrl(), { replace: true });
       return;
     }
 
@@ -58,13 +59,13 @@ export default function TelegramCallback() {
 
       try {
         await loginWithTelegramWidget(widgetData);
-        navigate('/');
+        navigate(consumeReturnUrl(), { replace: true });
       } catch (err: unknown) {
         // Новый пользователь без согласия: бэк ответил 428, показываем чекбоксы
         // и повторяем тот же payload виджета с галочками.
         const needsConsent = consent.capture(err, async (accepted) => {
           await loginWithTelegramWidget(widgetData, accepted);
-          navigate('/');
+          navigate(consumeReturnUrl(), { replace: true });
         });
         if (needsConsent) return;
         setError(getLocalizedApiErrorMessage(err, t('common.error'), t));
