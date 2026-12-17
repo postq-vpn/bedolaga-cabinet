@@ -17,7 +17,7 @@ const MENU_PILL = 'rd-liquid-glass-sm rd-liquid-glass-sm--menu';
 const MENU_ITEM =
   'whitespace-nowrap rounded-[12px] px-4 py-3 text-[16px] text-[var(--rd-heading)] transition-colors hover:bg-[var(--rd-icon-btn)]';
 const LOGIN_CLASS =
-  'rounded-[15px] bg-[var(--rd-action)] px-6 py-3 text-[16px] font-medium leading-5 text-[var(--rd-on-action)] transition-colors hover:bg-[var(--rd-action-hover)]';
+  'bg-[var(--rd-action)] px-6 py-3 text-[16px] font-medium leading-5 text-[var(--rd-on-action)] transition-colors hover:bg-[var(--rd-action-hover)]';
 
 /** Open state for a header dropdown: hover on desktop (with a short grace
  *  delay on leave), click on touch, closes on outside click and Escape. */
@@ -61,16 +61,13 @@ export function SiteHeader({ safeTop = 0 }: { safeTop?: number }) {
 
   return (
     <header
-      className="fixed inset-x-0 z-50 px-2 sm:px-4"
+      className="fixed inset-x-0 z-50 transform-gpu px-2 sm:px-4"
       style={{ top: `calc(${safeTop}px + var(--rd-header-top, 12px))` }}
     >
       <div className="relative isolate mx-auto max-w-[1472px] sm:p-4">
         <div
           aria-hidden
-          className={cn(
-            'pointer-events-none absolute inset-0 -z-10 hidden rounded-[25px] bg-[var(--rd-nav-bg)] sm:block',
-            GLASS,
-          )}
+          className="rd-liquid-glass pointer-events-none absolute inset-0 -z-10 hidden rounded-[25px] sm:block lg:rounded-full"
         />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-12">
@@ -78,16 +75,18 @@ export function SiteHeader({ safeTop = 0 }: { safeTop?: number }) {
               href={`${MARKETING_URL}/`}
               aria-label="PostqVPN — на главную"
               className={cn(
-                'flex h-14 shrink-0 items-center rounded-[25px] px-4 sm:h-auto sm:px-0',
+                'flex h-14 shrink-0 items-center rounded-full px-[15.665px] sm:h-auto sm:px-0',
                 PILL,
               )}
             >
-              <RdImg
-                name="nav-logo"
-                width={154}
-                height={31}
-                className="block h-[26px] w-auto sm:h-[31px]"
-              />
+              <span className="block h-[26px] w-[129px] overflow-hidden sm:h-[31px] sm:w-auto">
+                <RdImg
+                  name="nav-logo"
+                  width={154}
+                  height={31}
+                  className="block h-[26px] w-auto max-w-none sm:h-[31px]"
+                />
+              </span>
             </a>
             <nav aria-label="Основная навигация" className="hidden items-center gap-8 lg:flex">
               {SITE_NAV.map((item) => (
@@ -104,9 +103,21 @@ export function SiteHeader({ safeTop = 0 }: { safeTop?: number }) {
           </div>
 
           <div className="flex items-center gap-3">
+            <a
+              href={`${MARKETING_URL}/support`}
+              aria-label="Поддержка"
+              title="Поддержка"
+              onClick={() => setMenuOpen(false)}
+              className={cn(
+                'rd-icon-btn size-[43px] p-[10px] text-[var(--rd-heading)] max-sm:size-14',
+                PILL,
+              )}
+            >
+              <RdIcon name="headphones" size={22} />
+            </a>
             <ThemeToggleButton className="hidden sm:flex" />
             {/* Language switch is in the design but hidden until there's more than Russian (same as the site). */}
-            <a href="/login" className={cn('hidden sm:block', LOGIN_CLASS)}>
+            <a href="/login" className={cn('hidden rounded-full sm:block', LOGIN_CLASS)}>
               Войти
             </a>
             <button
@@ -160,7 +171,7 @@ export function SiteHeader({ safeTop = 0 }: { safeTop?: number }) {
               </a>
             ))}
             <div className="mt-2 flex items-center gap-3 sm:hidden">
-              <a href="/login" className={cn('flex-1 text-center', LOGIN_CLASS)}>
+              <a href="/login" className={cn('flex-1 rounded-[15px] text-center', LOGIN_CLASS)}>
                 Войти
               </a>
               <ThemeToggleButton />
@@ -235,9 +246,9 @@ export function UsefulMenu({
       >
         <div
           className={cn(
-            'flex min-w-[220px] flex-col gap-1 rounded-[20px] bg-[var(--rd-menu-bg)] p-2 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+            'flex min-w-[220px] flex-col gap-1 rounded-[20px] bg-[var(--rd-menu-bg)] p-2 transition-[opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
             GLASS,
-            open ? 'opacity-100' : 'opacity-0',
+            open ? 'visible opacity-100' : 'invisible opacity-0',
           )}
         >
           {items.map((item) =>
