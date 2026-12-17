@@ -600,7 +600,7 @@ export default function Profile() {
           {canToggle && (
             <button
               type="button"
-              onClick={(e) => switchTheme(e.currentTarget)}
+              onClick={switchTheme}
               className={cn(rowClass, 'border-b border-[var(--rd-divider)]')}
             >
               <span className="flex items-center gap-3">

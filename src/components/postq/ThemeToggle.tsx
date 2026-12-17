@@ -1,10 +1,5 @@
-import { flushSync } from 'react-dom';
 import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils';
-
-type ViewTransitionDoc = Document & {
-  startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> };
-};
 
 /** Moon in the light theme, sun in the dark one; shapes cross-fade (CSS in postq.css). */
 export function ThemeIcon({ size = 20, strokeWidth = 2 }: { size?: number; strokeWidth?: number }) {
@@ -32,48 +27,10 @@ export function ThemeIcon({ size = 20, strokeWidth = 2 }: { size?: number; strok
   );
 }
 
-/** Theme switch with the site's circular reveal growing from the button
- *  (View Transitions API); instant where unsupported or motion is reduced. */
+/** Instant theme toggle (no View Transition animation). */
 export function useThemeSwitch() {
   const { isDark, toggleTheme, canToggle } = useTheme();
-
-  const switchTheme = (button: HTMLElement) => {
-    const doc = document as ViewTransitionDoc;
-    const apply = () => {
-      // useTheme applies the class in an effect; set it here as well so the
-      // view transition snapshots the new theme.
-      const root = document.documentElement;
-      root.classList.remove(isDark ? 'dark' : 'light');
-      root.classList.add(isDark ? 'light' : 'dark');
-      flushSync(() => toggleTheme());
-    };
-    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      apply();
-      return;
-    }
-    const rect = button.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const root = doc.documentElement;
-    root.classList.add('rd-theme-vt');
-    const vt = doc.startViewTransition(apply);
-    vt.finished.finally(() => root.classList.remove('rd-theme-vt'));
-    vt.ready
-      .then(() => {
-        root.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          {
-            duration: 500,
-            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          },
-        );
-      })
-      .catch(() => {});
-  };
-
-  return { isDark, canToggle, switchTheme };
+  return { isDark, canToggle, switchTheme: toggleTheme };
 }
 
 /** Round 43px button (site header). */
@@ -85,7 +42,7 @@ export function ThemeToggleButton({ className }: { className?: string }) {
       type="button"
       aria-label={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
       aria-pressed={isDark}
-      onClick={(e) => switchTheme(e.currentTarget)}
+      onClick={switchTheme}
       className={cn('rd-icon-btn size-[43px] p-[10px]', className)}
     >
       <ThemeIcon size={23} />

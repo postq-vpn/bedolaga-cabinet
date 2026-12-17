@@ -102,7 +102,7 @@ export function CabinetHeader() {
         {canToggle && (
           <button
             type="button"
-            onClick={(e) => switchTheme(e.currentTarget)}
+            onClick={switchTheme}
             aria-label={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
             aria-pressed={isDark}
             className="rd-pill rd-liquid-glass"

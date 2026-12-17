@@ -712,13 +712,6 @@ html.postq.dark .rd-theme-icon__sun {
   transform: none;
 }
 
-/* Circular reveal on theme switch: the new snapshot is clipped by JS. */
-html.postq.rd-theme-vt::view-transition-old(root),
-html.postq.rd-theme-vt::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
 /* Fixed header offset from the top (site: top-3 / lg:top-7). */
 html.postq {
   --rd-header-top: 12px;

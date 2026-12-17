@@ -177,7 +177,7 @@ export function MobileMoreCard() {
       {canToggle && (
         <button
           type="button"
-          onClick={(e) => switchTheme(e.currentTarget)}
+          onClick={switchTheme}
           className={cn(rowClass, 'border-b border-[var(--rd-divider)] text-left')}
         >
           {isDark ? t('postq.more.lightTheme') : t('postq.more.darkTheme')}
